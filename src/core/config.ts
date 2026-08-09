@@ -48,9 +48,6 @@ const DEFAULT_UA =
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const mode: RunMode = env.UK_PROPERTY_MODE === "hosted" ? "hosted" : "local";
 
-  // Zoopla defaults: local → stealth browser, hosted → unblocker.
-  const zooplaTransport: Transport = mode === "hosted" ? "unblocker" : "browser";
-
   const unblocker =
     env.UNBLOCKER_API_KEY && env.UNBLOCKER_PROVIDER
       ? {
@@ -58,6 +55,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
           apiKey: env.UNBLOCKER_API_KEY,
         }
       : undefined;
+
+  // Zoopla/OpenRent transport: if an unblocker key is set, use it (works in both
+  // local and hosted). Otherwise hosted has no other option (datacentre IP), and
+  // local falls back to a stealth browser (must be wired by the embedder).
+  const guardedTransport: Transport = unblocker ? "unblocker" : mode === "hosted" ? "unblocker" : "browser";
 
   let enrichment: Config["enrichment"];
   if (env.DATABASE_URL) {
@@ -74,8 +76,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       rightmove: "direct",
       onthemarket: "direct",
       // Zoopla and OpenRent render/guard client-side: browser locally, unblocker hosted.
-      zoopla: zooplaTransport,
-      openrent: zooplaTransport,
+      zoopla: guardedTransport,
+      openrent: guardedTransport,
     },
     unblocker,
     enrichment,
