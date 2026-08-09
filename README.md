@@ -46,6 +46,14 @@ of buildings data* service, then set `EPC_API_EMAIL` and `EPC_API_KEY`.
 In this environment `tsc` runs very slowly; iterate with `npx tsx` (runs the TypeScript
 directly) and run `npm run build` when you need `dist/`.
 
+## Deploy the hosted site (one click)
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/vedzilla/one-roof)
+
+Reads `render.yaml`, builds the Docker image, and gives you a public URL. Set
+`UNBLOCKER_API_KEY` (Scrapfly) in the dashboard to turn on Zoopla + OpenRent. See
+`DEPLOY.md` for the Fly.io alternative and how to lock it to tokens.
+
 ## Add it to Claude (from GitHub)
 
 **Claude Desktop / Claude Code — runs locally, all portals, no hosting.** Clone,
