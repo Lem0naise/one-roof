@@ -1,0 +1,256 @@
+import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import { isInitializeRequest } from "@modelcontextprotocol/sdk/types.js";
+import { loadConfig } from "../core/config.js";
+import { buildServer, createContext } from "../mcp/server.js";
+import { federatedSearch } from "../federation/search.js";
+import { resolvePortalLocation } from "../federation/locate.js";
+import { extractPostcode, extractPaon } from "../mcp/intelligence.js";
+import type { SearchCriteria } from "../core/types.js";
+
+/**
+ * Hosted entrypoint: a private, access-locked deployment for the operator and a
+ * small group of friends. Serves three things behind one bearer-token lock:
+ *   - `/`            the property-search web UI
+ *   - `/api/*`       JSON endpoints the UI calls (same federated search as MCP)
+ *   - `/mcp`         the MCP endpoint for Claude/ChatGPT connectors
+ *
+ * This tier carries every portal including Zoopla; keep it private.
+ */
+
+const PORT = Number(process.env.PORT ?? 8787);
+
+function allowedTokens(): Set<string> {
+  return new Set(
+    (process.env.UK_PROPERTY_TOKENS ?? "")
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean),
+  );
+}
+
+function tokenFrom(req: IncomingMessage): string | undefined {
+  const auth = req.headers.authorization ?? "";
+  const m = /^Bearer\s+(.+)$/i.exec(auth);
+  if (m) return m[1]!.trim();
+  const header = req.headers["x-uk-token"];
+  return typeof header === "string" ? header.trim() : undefined;
+}
+
+/**
+ * Access control. Public mode (UK_PROPERTY_PUBLIC=true) opens everything — for
+ * the short interest-gauging experiment where anyone can try it. Otherwise it's
+ * token-locked and fails closed when no tokens are configured.
+ */
+function isPublic(): boolean {
+  return /^(1|true|yes)$/i.test(process.env.UK_PROPERTY_PUBLIC ?? "");
+}
+
+function authorized(req: IncomingMessage): boolean {
+  if (isPublic()) return true;
+  const tokens = allowedTokens();
+  if (tokens.size === 0) return false; // fail closed
+  const t = tokenFrom(req);
+  return t ? tokens.has(t) : false;
+}
+
+function loadUi(): string {
+  const here = dirname(fileURLToPath(import.meta.url));
+  for (const p of [
+    join(process.cwd(), "public", "index.html"),
+    join(here, "..", "..", "public", "index.html"),
+    join(here, "..", "public", "index.html"),
+  ]) {
+    try {
+      return readFileSync(p, "utf8");
+    } catch {
+      /* try next */
+    }
+  }
+  return "<!doctype html><title>uk-property-mcp</title><p>UI not found — ensure public/index.html is deployed.</p>";
+}
+
+function send(res: ServerResponse, status: number, body: string, contentType = "application/json"): void {
+  res.writeHead(status, { "Content-Type": contentType, "Cache-Control": "no-store" });
+  res.end(body);
+}
+
+async function main(): Promise<void> {
+  const config = loadConfig({ ...process.env, UK_PROPERTY_MODE: "hosted" });
+  const ctx = createContext(config); // one shared context for API + MCP
+  const ui = loadUi();
+
+  const transports = new Map<string, StreamableHTTPServerTransport>();
+
+  const httpServer = createServer(async (req: IncomingMessage, res: ServerResponse) => {
+    const url = new URL(req.url ?? "/", `http://${req.headers.host}`);
+    const path = url.pathname;
+
+    // Public: the UI shell and health. API and MCP are token-locked below.
+    if (req.method === "GET" && (path === "/" || path === "/index.html")) {
+      return send(res, 200, ui, "text/html; charset=utf-8");
+    }
+    if (req.method === "GET" && path === "/health") {
+      return send(res, 200, JSON.stringify({ ok: true, mode: "hosted" }));
+    }
+
+    if (path.startsWith("/api/")) {
+      if (!authorized(req)) return send(res, 401, JSON.stringify({ error: "unauthorized" }));
+      try {
+        return await handleApi(path, req, res, ctx);
+      } catch (err) {
+        return send(res, 500, JSON.stringify({ error: err instanceof Error ? err.message : String(err) }));
+      }
+    }
+
+    if (path === "/mcp") {
+      if (!authorized(req)) {
+        res.writeHead(401, { "WWW-Authenticate": "Bearer" }).end("unauthorized");
+        return;
+      }
+      return handleMcp(req, res, config, ctx, transports);
+    }
+
+    send(res, 404, JSON.stringify({ error: "not found" }));
+  });
+
+  httpServer.listen(PORT, () => {
+    const lock = isPublic() ? "PUBLIC (open)" : `${allowedTokens().size} token(s)`;
+    process.stderr.write(`uk-property-mcp (hosted) on :${PORT} — UI at /, MCP at /mcp — ${lock}\n`);
+  });
+}
+
+async function handleApi(
+  path: string,
+  req: IncomingMessage,
+  res: ServerResponse,
+  ctx: ReturnType<typeof createContext>,
+): Promise<void> {
+  if (path === "/api/ping") return send(res, 200, JSON.stringify({ ok: true }));
+
+  const body = ((await readJson(req)) ?? {}) as Record<string, unknown>;
+
+  if (path === "/api/search") {
+    const location = await resolvePortalLocation(ctx.adapters, ctx.enrichment, String(body.location ?? ""));
+    if (!location) return send(res, 200, JSON.stringify({ status: "location_not_found" }));
+    const usable = ctx.adapters.filter((a) => location.portalRefs[a.id]);
+    const criteria: SearchCriteria = {
+      transactionType: body.transactionType === "rent" ? "rent" : "sale",
+      minPrice: num(body.minPrice),
+      maxPrice: num(body.maxPrice),
+      minBedrooms: num(body.minBedrooms),
+      maxBedrooms: num(body.maxBedrooms),
+    };
+    const result = await federatedSearch(usable, ctx.enrichment, criteria, location, {
+      maxPerPortal: num(body.maxPerPortal) ?? 60,
+      enrichTop: 24,
+    });
+    return send(
+      res,
+      200,
+      JSON.stringify({
+        status: "ok",
+        location: { label: location.label, centroid: location.centroid },
+        coverage: result.coverage,
+        sources: result.sources,
+        results: result.results.map((f) => ({
+          portal: f.primary.portal,
+          id: f.primary.portalListingId,
+          price: f.primary.price,
+          rentPeriod: f.primary.rentPeriod,
+          bedrooms: f.primary.bedrooms,
+          bathrooms: f.primary.bathrooms,
+          kind: f.primary.propertyKind,
+          address: f.primary.address,
+          url: f.primary.url,
+          image: f.primary.imageUrls[0],
+          seenOn: f.portalListings.map((p) => ({ portal: p.portal, price: p.price, url: p.url })),
+          pricePerSqft: f.pricePerSqft,
+          floorAreaSqm: f.primary.floorAreaSqm ?? f.property?.attributes?.epc?.floorAreaSqm,
+          epcRating: f.property?.attributes?.epc?.currentRating,
+          lastSold: f.property?.transactions?.[0]
+            ? { price: f.property.transactions[0].price, date: f.property.transactions[0].date }
+            : undefined,
+        })),
+      }),
+    );
+  }
+
+  if (path === "/api/intelligence") {
+    const address = body.address ? String(body.address) : undefined;
+    const postcode =
+      (body.postcode ? String(body.postcode) : undefined) ?? (address ? extractPostcode(address) : undefined);
+    const intel = await ctx.enrichment.propertyIntelligence({
+      postcode,
+      address,
+      paon: address ? extractPaon(address) : undefined,
+    });
+    return send(res, 200, JSON.stringify(intel));
+  }
+
+  send(res, 404, JSON.stringify({ error: "unknown api" }));
+}
+
+async function handleMcp(
+  req: IncomingMessage,
+  res: ServerResponse,
+  config: ReturnType<typeof loadConfig>,
+  ctx: ReturnType<typeof createContext>,
+  transports: Map<string, StreamableHTTPServerTransport>,
+): Promise<void> {
+  const sessionId = req.headers["mcp-session-id"] as string | undefined;
+  let transport = sessionId ? transports.get(sessionId) : undefined;
+  const body = await readJson(req);
+
+  if (!transport) {
+    if (!isInitializeRequest(body)) {
+      res.writeHead(400).end("missing or unknown mcp-session-id");
+      return;
+    }
+    transport = new StreamableHTTPServerTransport({
+      sessionIdGenerator: () => randomUUID(),
+      onsessioninitialized: (id) => {
+        transports.set(id, transport!);
+      },
+    });
+    transport.onclose = () => {
+      if (transport!.sessionId) transports.delete(transport!.sessionId);
+    };
+    const server = buildServer(config, { ctx, chatgptAliases: true });
+    await server.connect(transport);
+  }
+
+  await transport.handleRequest(req, res, body);
+}
+
+function readJson(req: IncomingMessage): Promise<unknown> {
+  return new Promise((resolve, reject) => {
+    const chunks: Buffer[] = [];
+    req.on("data", (c) => chunks.push(c as Buffer));
+    req.on("end", () => {
+      const raw = Buffer.concat(chunks).toString("utf8");
+      if (!raw) return resolve(undefined);
+      try {
+        resolve(JSON.parse(raw));
+      } catch {
+        resolve(undefined);
+      }
+    });
+    req.on("error", reject);
+  });
+}
+
+function num(v: unknown): number | undefined {
+  if (v === undefined || v === null || v === "") return undefined;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : undefined;
+}
+
+main().catch((err) => {
+  process.stderr.write(`fatal: ${err instanceof Error ? err.stack : String(err)}\n`);
+  process.exit(1);
+});

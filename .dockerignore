@@ -1,0 +1,9 @@
+node_modules
+dist
+.git
+scratch
+test
+data
+*.log
+.env
+.env.*

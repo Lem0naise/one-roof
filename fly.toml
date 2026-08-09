@@ -1,0 +1,23 @@
+# Fly.io config for a private One Roof deployment.
+# Deploy:  fly launch --no-deploy  &&  fly secrets set UK_PROPERTY_TOKENS=... UNBLOCKER_PROVIDER=scrapfly UNBLOCKER_API_KEY=...  &&  fly deploy
+app = "one-roof"
+primary_region = "lhr"   # London — closest to the UK portals
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  UK_PROPERTY_MODE = "hosted"
+  PORT = "8787"
+
+[http_service]
+  internal_port = 8787
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0   # scale to zero when idle — it's a private tool
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 1
+  memory = "512mb"

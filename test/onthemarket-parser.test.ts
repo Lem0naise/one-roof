@@ -1,0 +1,28 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+import { parseSearchResults, normaliseListItem } from "../src/adapters/onthemarket/parser.ts";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const fx = (p: string) => JSON.parse(readFileSync(join(here, "fixtures/onthemarket", p), "utf8"));
+
+test("parseSearchResults reads list + total from the redux shape", () => {
+  const fixture = fx("search_leeds.json");
+  const nextData = { props: { initialReduxState: { results: fixture } } };
+  const page = parseSearchResults(nextData, "sale");
+  assert.ok(page);
+  assert.equal(page!.totalResults, 3775);
+  assert.equal(page!.listings.length, 3);
+});
+
+test("normaliseListItem parses price string, coords, and kind", () => {
+  const item = fx("search_leeds.json").list[0];
+  const l = normaliseListItem(item, "sale");
+  assert.equal(l.portal, "onthemarket");
+  assert.ok(l.price > 0, "price string should parse to a number");
+  assert.ok(l.url.startsWith("https://www.onthemarket.com/details/"));
+  assert.ok(l.coordinates && typeof l.coordinates.lat === "number");
+  assert.ok(l.address.length > 0);
+});

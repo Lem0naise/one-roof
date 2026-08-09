@@ -1,0 +1,19 @@
+# Render blueprint — one-click deploy of the hosted One Roof server.
+# In Render: New → Blueprint → connect this GitHub repo. Set the secrets below.
+services:
+  - type: web
+    name: one-roof
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    region: frankfurt        # closest Render region to the UK
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: UK_PROPERTY_MODE
+        value: hosted
+      - key: UK_PROPERTY_PUBLIC
+        value: "true"        # public experiment; set false + UK_PROPERTY_TOKENS to lock it
+      - key: UNBLOCKER_PROVIDER
+        sync: false          # set in the Render dashboard (secret)
+      - key: UNBLOCKER_API_KEY
+        sync: false

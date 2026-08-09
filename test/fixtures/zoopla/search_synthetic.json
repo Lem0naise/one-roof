@@ -1,0 +1,35 @@
+{
+  "props": {
+    "pageProps": {
+      "pagination": { "totalResults": 812 },
+      "regularListingsFormatted": [
+        {
+          "listingId": "70012345",
+          "title": "2 bed flat for sale",
+          "propertyType": "Flat",
+          "price": "£265,000",
+          "numBeds": 2,
+          "numBaths": 1,
+          "address": "Kirkstall Road, Leeds LS3",
+          "location": { "coordinates": { "latitude": 53.8017, "longitude": -1.5731 } },
+          "images": [{ "url": "https://lid.zoocdn.com/u/1024/768/a.jpg" }],
+          "branch": { "name": "Example Estates" },
+          "listingUris": { "detail": "/for-sale/details/70012345/" },
+          "publishedOnLabel": "Listed on 1st Aug 2026"
+        },
+        {
+          "listingId": "70012999",
+          "title": "3 bed terraced house for sale",
+          "propertyType": "Terraced house",
+          "price": 340000,
+          "numBeds": 3,
+          "address": "Cardigan Road, Leeds LS6",
+          "lat": 53.8092,
+          "lng": -1.5715,
+          "images": ["https://lid.zoocdn.com/u/1024/768/b.jpg"],
+          "agentName": "Northern Homes"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,222 @@
+{
+  "totalResults": 3775,
+  "paginationControls": {
+    "total": "3,775",
+    "next": {
+      "next-link": "/for-sale/property/leeds/?page=2"
+    }
+  },
+  "list": [
+    {
+      "features": [
+        "Tenure: Freehold",
+        "Two double bedroom true bungalow",
+        "Offered with no onward chain",
+        "Corner Plot"
+      ],
+      "address": "Rockwood Crescent, Calverley, Pudsey",
+      "humanised-property-type": "Semi-detached bungalow",
+      "price-qualifier": null,
+      "images": [
+        {
+          "default": "https://media.onthemarket.com/properties/19311354/1626824515/image-0-480x320.jpg",
+          "portrait?": false,
+          "webp": "https://media.onthemarket.com/properties/19311354/1626824515/image-0-480x320.webp"
+        },
+        {
+          "default": "https://media.onthemarket.com/properties/19311354/1626824515/image-1-480x320.jpg",
+          "portrait?": false,
+          "webp": "https://media.onthemarket.com/properties/19311354/1626824515/image-1-480x320.webp"
+        },
+        {
+          "default": "https://media.onthemarket.com/properties/19311354/1626824515/image-2-480x320.jpg",
+          "portrait?": false,
+          "webp": "https://media.onthemarket.com/properties/19311354/1626824515/image-2-480x320.webp"
+        },
+        {
+          "default": "https://media.onthemarket.com/properties/19311354/1622743897/image-3-480x320.jpg",
+          "portrait?": false,
+          "webp": "https://media.onthemarket.com/properties/19311354/1622743897/image-3-480x320.webp"
+        },
+        {
+          "default": "https://media.onthemarket.com/properties/19311354/1626824515/image-4-480x320.jpg",
+          "portrait?": false,
+          "webp": "https://media.onthemarket.com/properties/19311354/1626824515/image-4-480x320.webp"
+        }
+      ],
+      "details-url": "/details/19311354/",
+      "main-label": "Spotlight Property",
+      "agent": {
+        "id": 74281,
+        "logo-url": "https://media.onthemarket.com/agents/companies/14719/260218120204157/logo-190x100.png",
+        "name": "William H Brown - Pudsey",
+        "telephone": "0113 427 6771",
+        "contact-url": "/agents/contact/19311354/?form-name=details-contact",
+        "details-url": "/agents/branch/william-h-brown-pudsey/",
+        "rank": 2,
+        "enhanced?": false
+      },
+      "property-title": "2 bedroom semi-detached bungalow for sale",
+      "short-price": "£335k",
+      "bedrooms": 2,
+      "id": "19311354",
+      "days-since-added-reduced": "Added > 14 days",
+      "spotlight?": true,
+      "bathrooms": 1,
+      "cover-image": {
+        "default": "https://media.onthemarket.com/properties/19311354/1626824515/image-0-480x320.jpg",
+        "webp": "https://media.onthemarket.com/properties/19311354/1626824515/image-0-480x320.webp"
+      },
+      "location": {
+        "lon": -1.690613,
+        "lat": 53.81174
+      },
+      "price": "£335,000",
+      "matterport-virtual-tour?": true
+    },
+    {
+      "features": [
+        "Open plan kitchen/ family/ dining ",
+        "Eco Electric home",
+        "Separate spacious lounge",
+        "Separate utility room",
+        "New build",
+        "Key Worker deposit contribution"
+      ],
+      "address": "Leamington Lifestyle at Centurion Fields, Leeds Manston Lane LS15",
+      "premium?": true,
+      "humanised-property-type": "Detached house",
+      "price-qualifier": "From",
+      "images": [
+        {
+          "default": "https://media.onthemarket.com/properties/18963844/1614672945/image-0-480x320.jpg",
+          "portrait?": false,
+          "webp": "https://media.onthemarket.com/properties/18963844/1614672945/image-0-480x320.webp"
+        },
+        {
+          "default": "https://media.onthemarket.com/properties/18963844/1614672945/image-1-480x320.jpg",
+          "portrait?": false,
+          "webp": "https://media.onthemarket.com/properties/18963844/1614672945/image-1-480x320.webp"
+        },
+        {
+          "default": "https://media.onthemarket.com/properties/18963844/1614672945/image-2-480x320.jpg",
+          "portrait?": false,
+          "webp": "https://media.onthemarket.com/properties/18963844/1614672945/image-2-480x320.webp"
+        },
+        {
+          "default": "https://media.onthemarket.com/properties/18963844/1614672945/image-3-480x320.jpg",
+          "portrait?": false,
+          "webp": "https://media.onthemarket.com/properties/18963844/1614672945/image-3-480x320.webp"
+        },
+        {
+          "default": "https://media.onthemarket.com/properties/18963844/1614672945/image-4-480x320.jpg",
+          "portrait?": false,
+          "webp": "https://media.onthemarket.com/properties/18963844/1614672945/image-4-480x320.webp"
+        }
+      ],
+      "details-url": "/details/18963844/",
+      "main-label": "Help to sell",
+      "agent": {
+        "id": 65068,
+        "logo-url": "https://media.onthemarket.com/agents/companies/10832/260325121021647/logo-190x100.png",
+        "name": "Redrow - Centurion Fields, Leeds",
+        "telephone": "0113 427 1694",
+        "contact-url": "/agents/contact/18963844/?form-name=details-contact",
+        "details-url": "/new-homes/developers/development/centurion-fields-leeds-65068/",
+        "rank": 2,
+        "enhanced?": false
+      },
+      "property-title": "3 bedroom detached house for sale",
+      "short-price": "£535k",
+      "bedrooms": 3,
+      "id": "18963844",
+      "days-since-added-reduced": "Added > 14 days",
+      "icon-labels": [
+        {
+          "title": "Greener choice",
+          "type": "eco-friendly",
+          "matched-terms": [
+            "Air source heat pump"
+          ]
+        }
+      ],
+      "cover-image": {
+        "default": "https://media.onthemarket.com/properties/18963844/1614672945/image-0-480x320.jpg",
+        "webp": "https://media.onthemarket.com/properties/18963844/1614672945/image-0-480x320.webp"
+      },
+      "location": {
+        "lon": -1.428413,
+        "lat": 53.806052
+      },
+      "price": "£535,000",
+      "matterport-virtual-tour?": true,
+      "data-link-position": 1
+    },
+    {
+      "features": [
+        "Tenure: Leasehold",
+        "Street Parking"
+      ],
+      "reduced?": true,
+      "address": "York Place, Leeds LS1",
+      "humanised-property-type": "Studio",
+      "price-qualifier": "Offers over",
+      "data-label-id": "reduced",
+      "images": [
+        {
+          "default": "https://media.onthemarket.com/properties/19839885/1626218602/image-0-480x320.jpg",
+          "portrait?": false,
+          "webp": "https://media.onthemarket.com/properties/19839885/1626218602/image-0-480x320.webp"
+        },
+        {
+          "default": "https://media.onthemarket.com/properties/19839885/1626218602/image-1-480x320.jpg",
+          "portrait?": false,
+          "webp": "https://media.onthemarket.com/properties/19839885/1626218602/image-1-480x320.webp"
+        },
+        {
+          "default": "https://media.onthemarket.com/properties/19839885/1626218602/image-2-480x320.jpg",
+          "portrait?": false,
+          "webp": "https://media.onthemarket.com/properties/19839885/1626218602/image-2-480x320.webp"
+        },
+        {
+          "default": "https://media.onthemarket.com/properties/19839885/1626218602/image-3-480x320.jpg",
+          "portrait?": false,
+          "webp": "https://media.onthemarket.com/properties/19839885/1626218602/image-3-480x320.webp"
+        },
+        {
+          "default": "https://media.onthemarket.com/properties/19839885/1626218602/image-4-480x320.jpg",
+          "portrait?": false,
+          "webp": "https://media.onthemarket.com/properties/19839885/1626218602/image-4-480x320.webp"
+        }
+      ],
+      "details-url": "/details/19839885/",
+      "main-label": "Reduced",
+      "agent": {
+        "id": 68493,
+        "logo-url": "https://media.onthemarket.com/agents/companies/13754/240404135321912/logo-190x100.png",
+        "name": "Let Property - Glasgow",
+        "telephone": "0141 376 3809",
+        "contact-url": "/agents/contact/19839885/?form-name=details-contact",
+        "details-url": "/agents/branch/let-property-glasgow/",
+        "rank": 2,
+        "enhanced?": false
+      },
+      "property-title": "Studio for sale",
+      "short-price": "£93k",
+      "id": "19839885",
+      "days-since-added-reduced": "Reduced < 7 days",
+      "bathrooms": 1,
+      "cover-image": {
+        "default": "https://media.onthemarket.com/properties/19839885/1626218602/image-0-480x320.jpg",
+        "webp": "https://media.onthemarket.com/properties/19839885/1626218602/image-0-480x320.webp"
+      },
+      "location": {
+        "lon": -1.552783,
+        "lat": 53.796917
+      },
+      "price": "£93,000",
+      "matterport-virtual-tour?": true,
+      "data-link-position": 2
+    }
+  ]
+}

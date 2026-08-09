@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>One Roof — every UK portal, one search</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  /* ─────────────────────────────────────────────────────────────
+     One Roof — a property intelligence terminal.
+     Aesthetic: a modern chartered-surveyor's record / OS map key.
+     Not any portal's colours; data set in mono like a Land Registry entry.
+     ───────────────────────────────────────────────────────────── */
+  :root {
+    --paper: #e7e9e2;        /* pale sage map-paper */
+    --surface: #f6f7f2;      /* lighter record card */
+    --surface-2: #eef0e8;
+    --ink: #18242a;          /* deep slate ink */
+    --ink-soft: #35454d;
+    --graphite: #5d6a6f;     /* secondary text */
+    --line: #cfd4c9;         /* hairline */
+    --line-strong: #b7bfae;
+    --signal: #0b7a5e;       /* viridian — verified/true */
+    --signal-ink: #06231b;
+    --flag: #b4491f;         /* survey orange — price cut / attention */
+    --shadow: 20 30 30;
+
+    /* Authentic EPC band colours (gov.uk scale) */
+    --epc-a: #008054; --epc-b: #19b459; --epc-c: #8dce46;
+    --epc-d: #ffd500; --epc-e: #fcaa65; --epc-f: #ef8023; --epc-g: #e9153b;
+
+    --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+    --font-body: "Hanken Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-mono: "Spline Sans Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --r: 4px;
+  }
+  :root:not([data-theme="light"]) {
+    @media (prefers-color-scheme: dark) {
+      --paper: #10171a; --surface: #172227; --surface-2: #1c292f;
+      --ink: #eef1ea; --ink-soft: #c3ccc7; --graphite: #8b9691;
+      --line: #263338; --line-strong: #35464c;
+      --signal: #3fbf9a; --signal-ink: #eafff8; --flag: #e2794f;
+      --shadow: 0 0 0;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #10171a; --surface: #172227; --surface-2: #1c292f;
+    --ink: #eef1ea; --ink-soft: #c3ccc7; --graphite: #8b9691;
+    --line: #263338; --line-strong: #35464c;
+    --signal: #3fbf9a; --signal-ink: #eafff8; --flag: #e2794f;
+    --shadow: 0 0 0;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: var(--font-body); font-size: 16px; line-height: 1.5;
+    font-feature-settings: "ss01";
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+  /* ── Top bar ─────────────────────────────────────────── */
+  header.top {
+    position: sticky; top: 0; z-index: 40;
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 16px; }
+  .brand { display: flex; align-items: baseline; gap: 10px; text-decoration: none; }
+  .brand .mark {
+    font-family: var(--font-display); font-weight: 800; letter-spacing: -0.03em;
+    font-size: 21px; color: var(--ink);
+  }
+  .brand .mark b { color: var(--signal); }
+  .brand .tag { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--graphite); }
+  .top-actions { display: flex; align-items: center; gap: 8px; }
+  .ghost {
+    font: inherit; font-size: 13px; color: var(--ink-soft); background: transparent;
+    border: 1px solid var(--line-strong); border-radius: var(--r); padding: 7px 12px; cursor: pointer;
+  }
+  .ghost:hover { border-color: var(--signal); color: var(--signal); }
+
+  /* ── Hero + console ──────────────────────────────────── */
+  .hero { padding: 64px 0 28px; }
+  .hero h1 {
+    font-family: var(--font-display); font-weight: 800; letter-spacing: -0.035em;
+    line-height: 0.98; margin: 0 0 18px;
+    font-size: clamp(38px, 6.4vw, 76px);
+  }
+  .hero h1 .u { color: var(--signal); }
+  .hero .lede { max-width: 60ch; color: var(--ink-soft); font-size: clamp(16px, 1.6vw, 19px); margin: 0; }
+  .hero .lede b { color: var(--ink); font-weight: 600; }
+
+  .console {
+    margin-top: 34px; background: var(--surface); border: 1px solid var(--line-strong);
+    border-radius: 8px; box-shadow: 0 1px 0 var(--line), 0 18px 40px -34px rgb(var(--shadow) / 0.5);
+  }
+  .console .row { display: grid; grid-template-columns: 2.2fr 1fr 1fr 1.2fr auto; gap: 0; }
+  .field { padding: 14px 16px; border-right: 1px solid var(--line); position: relative; }
+  .field:last-of-type { border-right: 0; }
+  .field label { display: block; font-size: 10.5px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--graphite); margin-bottom: 5px; }
+  .field input, .field select {
+    width: 100%; border: 0; background: transparent; color: var(--ink);
+    font: inherit; font-size: 16px; padding: 0; outline: none;
+  }
+  .field input::placeholder { color: color-mix(in srgb, var(--graphite) 75%, transparent); }
+  .seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--r); overflow: hidden; }
+  .seg button { font: inherit; font-size: 14px; padding: 4px 12px; background: transparent; color: var(--graphite); border: 0; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .go {
+    display: flex; align-items: stretch;
+  }
+  .go button {
+    font-family: var(--font-body); font-weight: 600; font-size: 15px;
+    background: var(--signal); color: #fff; border: 0; padding: 0 26px; cursor: pointer;
+    border-radius: 0 8px 8px 0; letter-spacing: 0.01em; white-space: nowrap;
+  }
+  .go button:hover { background: color-mix(in srgb, var(--signal) 88%, #000); }
+  .go button:disabled { opacity: 0.55; cursor: progress; }
+
+  .console-foot {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+    padding: 11px 16px; border-top: 1px solid var(--line); color: var(--graphite); font-size: 12.5px;
+  }
+  .console-foot .chip { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); }
+  .dot.live { background: var(--signal); box-shadow: 0 0 0 3px color-mix(in srgb, var(--signal) 22%, transparent); }
+  .dot.work { background: var(--flag); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+  /* ── Results ─────────────────────────────────────────── */
+  .results { padding: 30px 0 70px; }
+  .results-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+  .results-head h2 { font-family: var(--font-display); font-weight: 600; font-size: 19px; letter-spacing: -0.02em; margin: 0; }
+  .results-head .count { color: var(--graphite); font-size: 13.5px; }
+  .results-head .count b { color: var(--signal); font-family: var(--font-mono); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--line-strong); border-radius: 7px;
+    overflow: hidden; display: flex; flex-direction: column;
+    transition: border-color .15s, transform .15s;
+  }
+  .card:hover { border-color: var(--signal); transform: translateY(-2px); }
+  .card .photo { position: relative; aspect-ratio: 16 / 10; background: var(--surface-2); overflow: hidden; }
+  .card .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card .photo .noimg { position: absolute; inset: 0; display: grid; place-items: center; color: var(--graphite); font-size: 12px; letter-spacing: 0.1em; }
+  .stamps { position: absolute; top: 10px; left: 10px; display: flex; gap: 5px; }
+  .stamp {
+    font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; letter-spacing: 0.04em;
+    padding: 3px 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 82%, transparent);
+    color: var(--paper); backdrop-filter: blur(2px); border: 1px solid color-mix(in srgb, #fff 12%, transparent);
+  }
+  .multi {
+    position: absolute; top: 10px; right: 10px;
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.05em;
+    background: var(--signal); color: #fff; padding: 3px 7px; border-radius: 3px; font-weight: 600;
+  }
+
+  .card .body { padding: 14px 15px 15px; display: flex; flex-direction: column; gap: 11px; flex: 1; }
+  .price-line { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .price { font-family: var(--font-mono); font-weight: 600; font-size: 25px; letter-spacing: -0.02em; color: var(--ink); }
+  .price .per { font-size: 12px; color: var(--graphite); font-weight: 400; }
+  .spec { font-size: 12.5px; color: var(--graphite); font-family: var(--font-mono); white-space: nowrap; }
+  .addr { font-size: 14px; color: var(--ink-soft); line-height: 1.35; }
+
+  /* Truth strip — the signature element */
+  .truth {
+    display: grid; grid-template-columns: 1fr 1fr auto; gap: 1px;
+    background: var(--line); border: 1px solid var(--line); border-radius: 5px; overflow: hidden;
+    margin-top: auto;
+  }
+  .truth .cell { background: var(--surface-2); padding: 8px 10px; }
+  .truth .k { font-size: 9.5px; letter-spacing: 0.11em; text-transform: uppercase; color: var(--graphite); }
+  .truth .v { font-family: var(--font-mono); font-size: 13.5px; color: var(--ink); margin-top: 2px; font-weight: 500; }
+  .truth .v.muted { color: var(--graphite); }
+  .truth .v .delta { font-size: 11px; }
+  .delta.up { color: var(--signal); } .delta.down { color: var(--flag); }
+  .truth .epc-cell { display: grid; place-items: center; padding: 6px 8px; }
+
+  /* EPC band chip */
+  .epc { display: flex; align-items: center; gap: 2px; }
+  .epc .band {
+    width: 15px; height: 18px; border-radius: 2px; display: grid; place-items: center;
+    font-family: var(--font-mono); font-size: 9px; font-weight: 700; color: #06231b; opacity: 0.32;
+  }
+  .epc .band.on { opacity: 1; outline: 1.5px solid var(--ink); outline-offset: 1px; transform: scale(1.12); }
+
+  .card .foot { display: flex; align-items: center; justify-content: space-between; padding: 10px 15px; border-top: 1px solid var(--line); }
+  .card .foot .sources { display: flex; gap: 8px; font-size: 11.5px; color: var(--graphite); }
+  .card .foot a.open { font-size: 13px; color: var(--signal); text-decoration: none; font-weight: 600; }
+  .card .foot a.open:hover { text-decoration: underline; }
+
+  /* ── skeleton / empty ── */
+  .skeleton .card { pointer-events: none; }
+  .sk { background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface) 37%, var(--surface-2) 63%); background-size: 400% 100%; animation: sh 1.3s infinite; border-radius: 4px; }
+  @keyframes sh { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+  .empty { text-align: center; padding: 60px 20px; color: var(--graphite); }
+  .empty h3 { font-family: var(--font-display); color: var(--ink); font-weight: 600; margin: 0 0 6px; }
+
+  /* ── Connect section ── */
+  .connect { border-top: 1px solid var(--line); background: var(--surface); }
+  .connect .wrap { padding: 56px 24px; }
+  .connect h2 { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.03em; font-size: clamp(26px, 3.4vw, 38px); margin: 0 0 8px; }
+  .connect p.sub { color: var(--ink-soft); max-width: 62ch; margin: 0 0 26px; }
+  .conn-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .conn-card { border: 1px solid var(--line-strong); border-radius: 7px; padding: 18px; background: var(--paper); }
+  .conn-card h3 { margin: 0 0 4px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .conn-card .n { font-family: var(--font-mono); color: var(--signal); font-size: 13px; }
+  .conn-card p { color: var(--graphite); font-size: 13.5px; margin: 0 0 12px; }
+  pre.code {
+    background: var(--ink); color: #dfeee8; border-radius: 5px; padding: 13px 14px; margin: 0;
+    font-family: var(--font-mono); font-size: 12px; line-height: 1.55; overflow-x: auto; white-space: pre;
+  }
+  pre.code .cmt { color: #6f8a80; }
+  .copy { margin-top: 8px; }
+
+  /* ── footer ── */
+  footer.foot { border-top: 1px solid var(--line); color: var(--graphite); font-size: 12.5px; }
+  footer.foot .wrap { padding: 24px; display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
+  footer.foot b { color: var(--ink-soft); font-weight: 600; }
+
+  /* ── lock overlay ── */
+  .lock { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: color-mix(in srgb, var(--paper) 94%, transparent); backdrop-filter: blur(6px); }
+  .lock .box { width: min(400px, 92vw); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 9px; padding: 26px; box-shadow: 0 30px 80px -40px rgb(var(--shadow) / 0.6); }
+  .lock h2 { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.02em; margin: 0 0 4px; font-size: 22px; }
+  .lock p { color: var(--graphite); font-size: 13.5px; margin: 0 0 16px; }
+  .lock input { width: 100%; padding: 11px 12px; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--paper); color: var(--ink); font: inherit; }
+  .lock button { width: 100%; margin-top: 10px; padding: 11px; background: var(--signal); color: #fff; border: 0; border-radius: var(--r); font: inherit; font-weight: 600; cursor: pointer; }
+  .lock .err { color: var(--flag); font-size: 12.5px; margin-top: 8px; min-height: 16px; }
+  .banner { background: var(--flag); color: #fff; text-align: center; font-size: 12.5px; padding: 6px; letter-spacing: 0.02em; }
+  .banner b { font-weight: 700; }
+  .hidden { display: none !important; }
+
+  @media (max-width: 760px) {
+    .console .row { grid-template-columns: 1fr 1fr; }
+    .field:nth-child(1) { grid-column: 1 / -1; }
+    .go { grid-column: 1 / -1; } .go button { border-radius: 0 0 8px 8px; width: 100%; padding: 14px; }
+    .field { border-right: 0; border-bottom: 1px solid var(--line); }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+  <div id="preview-banner" class="banner hidden">
+    <b>Preview mode</b> — showing sample results. Connect the hosted server for live cross-portal search.
+  </div>
+
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="/">
+        <span class="mark">ONE<b>ROOF</b></span>
+        <span class="tag">UK property, unified</span>
+      </a>
+      <div class="top-actions">
+        <button class="ghost" id="connectBtn">Connect to Claude</button>
+        <button class="ghost" id="themeBtn" aria-label="Toggle theme">◐</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <h1>Every portal.<br>One search.<br><span class="u">The whole truth.</span></h1>
+        <p class="lede">
+          Rightmove, Zoopla and OnTheMarket in a single query — <b>deduplicated</b>, so the same
+          flat listed three times shows once. Then each home is cross-referenced against
+          <b>HM Land Registry, EPC and crime data</b>: what it last sold for, its real £/sqft,
+          its energy rating. The numbers the portals don't put next to the asking price.
+        </p>
+
+        <form class="console" id="console">
+          <div class="row">
+            <div class="field">
+              <label for="loc">Where</label>
+              <input id="loc" name="loc" placeholder="Leeds, Clapham, SW11…" autocomplete="off" value="Leeds" />
+            </div>
+            <div class="field">
+              <label>Buy / rent</label>
+              <div class="seg" id="tt">
+                <button type="button" data-tt="sale" aria-pressed="true">Buy</button>
+                <button type="button" data-tt="rent" aria-pressed="false">Rent</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="beds">Min beds</label>
+              <input id="beds" name="beds" inputmode="numeric" placeholder="Any" value="2" />
+            </div>
+            <div class="field">
+              <label for="max">Max price £</label>
+              <input id="max" name="max" inputmode="numeric" placeholder="No max" value="275000" />
+            </div>
+            <div class="field go">
+              <button type="submit" id="goBtn">Search everywhere</button>
+            </div>
+          </div>
+          <div class="console-foot">
+            <span class="chip" id="statusChip"><span class="dot" id="statusDot"></span><span id="statusText">Ready</span></span>
+            <span class="chip">Sources: <span class="mono">Rightmove · Zoopla · OnTheMarket · Land Registry · EPC · police.uk</span></span>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="results">
+      <div class="wrap">
+        <div class="results-head">
+          <h2 id="resultsTitle">Sample results — Leeds</h2>
+          <div class="count" id="resultsCount"></div>
+        </div>
+        <div class="grid" id="grid"></div>
+      </div>
+    </section>
+
+    <section class="connect" id="connectSection">
+      <div class="wrap">
+        <h2>Use it inside Claude</h2>
+        <p class="sub">
+          One Roof is an MCP server. Add it once and you can ask Claude or ChatGPT things like
+          <em>“2-bed flats in Leeds under £270k, good EPC, what did they last sell for?”</em>
+          — in plain English, with the same data you see here.
+        </p>
+        <div class="conn-grid">
+          <div class="conn-card">
+            <h3><span class="n">01</span> Claude Desktop &amp; Code</h3>
+            <p>Runs locally on your machine — no hosting, all portals. Add to your MCP config and restart Claude.</p>
+<pre class="code"><span class="cmt">// claude_desktop_config.json</span>
+{
+  "mcpServers": {
+    "one-roof": {
+      "command": "npx",
+      "args": ["uk-property-mcp"]
+    }
+  }
+}</pre>
+          </div>
+          <div class="conn-card">
+            <h3><span class="n">02</span> Claude.ai &amp; ChatGPT</h3>
+            <p>Settings → Connectors → Add custom connector. Paste this hosted URL and your access token.</p>
+<pre class="code"><span class="cmt"># Custom connector URL</span>
+https://YOUR-HOST/mcp
+
+<span class="cmt"># Header</span>
+Authorization: Bearer YOUR_TOKEN</pre>
+          </div>
+          <div class="conn-card">
+            <h3><span class="n">03</span> Ask in plain English</h3>
+            <p>Ten tools appear. Search, compare, and pull full property intelligence for any UK address.</p>
+<pre class="code">search_listings
+get_property_intelligence
+find_comparables · market_stats
+compare_listings · commute_search
+<span class="cmt"># …and 4 more</span></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Open data: <b>HM Land Registry</b> · <b>EPC (MHCLG)</b> · <b>police.uk</b> · <b>Environment Agency</b> · <b>postcodes.io</b> — Open Government Licence.</span>
+      <span>Portal listings for personal use. <b>One Roof</b> · private build.</span>
+    </div>
+  </footer>
+
+  <div class="lock hidden" id="lock">
+    <div class="box">
+      <h2>One Roof</h2>
+      <p>This is a private deployment. Enter your access token to continue.</p>
+      <input id="tokenInput" type="password" placeholder="Access token" autocomplete="current-password" />
+      <button id="tokenBtn">Unlock</button>
+      <div class="err" id="lockErr"></div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+  var EPC_ORDER = ["A","B","C","D","E","F","G"];
+  var EPC_COLORS = {A:"--epc-a",B:"--epc-b",C:"--epc-c",D:"--epc-d",E:"--epc-e",F:"--epc-f",G:"--epc-g"};
+  var state = { token: localStorage.getItem("or_token") || "", tt: "sale", live: false };
+
+  // ── Sample data: realistic, and deliberately shows the cross-portal dedup. ──
+  var SAMPLE = [
+    { price: 250000, bedrooms: 2, bathrooms: 1, kind: "bungalow", address: "Montague Crescent, Garforth, Leeds LS25",
+      seenOn: [{portal:"rightmove"},{portal:"onthemarket"}], pricePerSqft: 312, floorAreaSqm: 74, epcRating: "C",
+      lastSold: { price: 182000, date: "2018-05-11" }, image: "" },
+    { price: 265000, bedrooms: 2, bathrooms: 2, kind: "flat", address: "The Ironworks, Kirkstall Road, Leeds LS3",
+      seenOn: [{portal:"rightmove"},{portal:"zoopla"}], pricePerSqft: 358, floorAreaSqm: 68, epcRating: "B",
+      lastSold: { price: 214000, date: "2020-10-06" }, image: "" },
+    { price: 270000, bedrooms: 2, bathrooms: 1, kind: "terraced", address: "Cardigan Road, Headingley, Leeds LS6",
+      seenOn: [{portal:"onthemarket"}], pricePerSqft: 287, floorAreaSqm: 87, epcRating: "D",
+      lastSold: { price: 246000, date: "2021-07-02" }, image: "" },
+    { price: 259950, bedrooms: 3, bathrooms: 1, kind: "semi-detached", address: "Rockwood Crescent, Calverley, Pudsey LS28",
+      seenOn: [{portal:"rightmove"},{portal:"zoopla"},{portal:"onthemarket"}], pricePerSqft: 241, floorAreaSqm: 100, epcRating: "C",
+      lastSold: { price: 165000, date: "2016-03-31" }, image: "" },
+    { price: 240000, bedrooms: 2, bathrooms: 1, kind: "terraced", address: "Low Lane, Horsforth, Leeds LS18",
+      seenOn: [{portal:"rightmove"}], pricePerSqft: 276, floorAreaSqm: 81, epcRating: "E",
+      lastSold: null, image: "" },
+    { price: 274995, bedrooms: 2, bathrooms: 2, kind: "flat", address: "Concord Street, Leeds LS2",
+      seenOn: [{portal:"zoopla"},{portal:"onthemarket"}], pricePerSqft: 401, floorAreaSqm: 64, epcRating: "B",
+      lastSold: { price: 268000, date: "2022-01-19" }, image: "" }
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var fmtGBP = function (n) { return n || n === 0 ? "£" + Math.round(n).toLocaleString("en-GB") : "—"; };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); };
+
+  function portalStamp(p) {
+    var m = { rightmove: "RM", zoopla: "Z", onthemarket: "OTM" };
+    return m[p] || p.slice(0, 2).toUpperCase();
+  }
+
+  function epcChip(rating) {
+    if (!rating) return '<span class="v muted">—</span>';
+    var r = String(rating).toUpperCase().charAt(0);
+    var html = '<div class="epc" title="EPC ' + esc(r) + '">';
+    EPC_ORDER.forEach(function (b) {
+      var on = b === r ? " on" : "";
+      html += '<span class="band' + on + '" style="background:var(' + EPC_COLORS[b] + ')">' + (b === r ? b : "") + "</span>";
+    });
+    return html + "</div>";
+  }
+
+  function deltaBadge(now, then) {
+    if (!then || !then.price) return "";
+    var pct = Math.round(((now - then.price) / then.price) * 100);
+    var cls = pct >= 0 ? "up" : "down";
+    var sign = pct >= 0 ? "+" : "";
+    return '<span class="delta ' + cls + '">' + sign + pct + "%</span>";
+  }
+
+  function card(r) {
+    var multi = r.seenOn && r.seenOn.length > 1;
+    var stamps = (r.seenOn || []).map(function (s) { return '<span class="stamp">' + portalStamp(s.portal) + "</span>"; }).join("");
+    var per = r.pricePerSqft ? '<span class="per"> · £' + r.pricePerSqft + "/sqft</span>" : "";
+    var beds = (r.bedrooms != null ? r.bedrooms + " bed" : "") + (r.bathrooms != null ? " · " + r.bathrooms + " bath" : "");
+    var lastSold = r.lastSold
+      ? '<span class="v">' + fmtGBP(r.lastSold.price) + " " + deltaBadge(r.price, r.lastSold) + '</span><span class="k" style="margin-top:1px">' + esc((r.lastSold.date || "").slice(0, 4)) + "</span>"
+      : '<span class="v muted">no record</span>';
+    var area = r.floorAreaSqm ? r.floorAreaSqm + " m²" : "—";
+    var img = r.image
+      ? '<img loading="lazy" src="' + esc(r.image) + '" alt="" onerror="this.style.display=\'none\'" />'
+      : '<div class="noimg">NO PHOTO</div>';
+    var priceSuffix = r.rentPeriod ? '<span class="per"> ' + esc(r.rentPeriod) + "</span>" : "";
+
+    return (
+      '<article class="card">' +
+        '<div class="photo">' + img +
+          '<div class="stamps">' + stamps + "</div>" +
+          (multi ? '<div class="multi">✓ ' + r.seenOn.length + " portals</div>" : "") +
+        "</div>" +
+        '<div class="body">' +
+          '<div class="price-line"><span class="price">' + fmtGBP(r.price) + priceSuffix + per + '</span><span class="spec">' + esc(beds) + "</span></div>" +
+          '<div class="addr">' + esc(r.address) + "</div>" +
+          '<div class="truth">' +
+            '<div class="cell"><div class="k">Last sold</div><div class="v">' + lastSold + "</div></div>" +
+            '<div class="cell"><div class="k">Floor area</div><div class="v ' + (r.floorAreaSqm ? "" : "muted") + '">' + esc(area) + "</div></div>" +
+            '<div class="cell epc-cell"><div class="k" style="margin-bottom:3px">EPC</div>' + epcChip(r.epcRating) + "</div>" +
+          "</div>" +
+        "</div>" +
+        '<div class="foot"><span class="sources">' + esc(r.kind || "property") + "</span>" +
+          '<a class="open" href="' + esc(r.url || "#") + '" target="_blank" rel="noopener">View listing →</a></div>' +
+      "</article>"
+    );
+  }
+
+  function render(list, titleLoc) {
+    $("resultsTitle").textContent = (state.live ? "" : "Sample results — ") + (titleLoc || "");
+    var multi = list.filter(function (r) { return r.seenOn && r.seenOn.length > 1; }).length;
+    $("resultsCount").innerHTML = "<b>" + list.length + "</b> homes · <b>" + multi + "</b> found on more than one portal";
+    $("grid").innerHTML = list.map(card).join("");
+  }
+
+  function skeleton() {
+    var one = '<article class="card"><div class="photo sk"></div><div class="body"><div class="sk" style="height:26px;width:60%"></div><div class="sk" style="height:16px;width:85%"></div><div class="sk" style="height:44px"></div></div></article>';
+    $("grid").className = "grid skeleton";
+    $("grid").innerHTML = new Array(6).join(one) + one;
+  }
+
+  function setStatus(kind, text) {
+    var dot = $("statusDot");
+    dot.className = "dot" + (kind === "live" ? " live" : kind === "work" ? " work" : "");
+    $("statusText").textContent = text;
+  }
+
+  async function runSearch(params) {
+    if (!state.live) {
+      // Preview mode: filter the sample set so the UI is still interactive.
+      var out = SAMPLE.filter(function (r) {
+        if (params.maxPrice && r.price > params.maxPrice) return false;
+        if (params.minBedrooms && (r.bedrooms || 0) < params.minBedrooms) return false;
+        return true;
+      });
+      render(out, params.location + " (sample)");
+      return;
+    }
+    setStatus("work", "Searching Rightmove, Zoopla, OnTheMarket…");
+    $("goBtn").disabled = true;
+    skeleton();
+    try {
+      var res = await fetch("/api/search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-uk-token": state.token },
+        body: JSON.stringify(params)
+      });
+      if (res.status === 401) { showLock(); return; }
+      var data = await res.json();
+      $("grid").className = "grid";
+      if (data.status !== "ok") { render([], params.location); $("resultsTitle").textContent = "No location match — try a town or postcode"; return; }
+      setStatus("live", "Done · " + (data.coverage || "complete") + " coverage");
+      render(data.results || [], (data.location && data.location.label) || params.location);
+    } catch (e) {
+      $("grid").className = "grid";
+      setStatus("", "Search failed — " + e.message);
+    } finally {
+      $("goBtn").disabled = false;
+    }
+  }
+
+  // ── wiring ──
+  document.querySelectorAll("#tt button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      state.tt = b.getAttribute("data-tt");
+      document.querySelectorAll("#tt button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+    });
+  });
+
+  $("console").addEventListener("submit", function (e) {
+    e.preventDefault();
+    runSearch({
+      location: $("loc").value.trim(),
+      transactionType: state.tt,
+      minBedrooms: $("beds").value ? Number($("beds").value) : undefined,
+      maxPrice: $("max").value ? Number(String($("max").value).replace(/[^\d]/g, "")) : undefined
+    });
+  });
+
+  $("connectBtn").addEventListener("click", function () {
+    $("connectSection").scrollIntoView({ behavior: "smooth" });
+  });
+
+  // theme toggle
+  (function () {
+    var saved = localStorage.getItem("or_theme");
+    if (saved) document.documentElement.setAttribute("data-theme", saved);
+    $("themeBtn").addEventListener("click", function () {
+      var cur = document.documentElement.getAttribute("data-theme");
+      var isDark = cur === "dark" || (!cur && matchMedia("(prefers-color-scheme: dark)").matches);
+      var next = isDark ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("or_theme", next);
+    });
+  })();
+
+  // lock flow
+  function showLock() {
+    $("lock").classList.remove("hidden");
+    $("tokenInput").focus();
+  }
+  $("tokenBtn").addEventListener("click", verifyToken);
+  $("tokenInput").addEventListener("keydown", function (e) { if (e.key === "Enter") verifyToken(); });
+  async function verifyToken() {
+    var t = $("tokenInput").value.trim();
+    if (!t) return;
+    try {
+      var r = await fetch("/api/ping", { method: "POST", headers: { "x-uk-token": t } });
+      if (r.ok) {
+        state.token = t; state.live = true; localStorage.setItem("or_token", t);
+        $("lock").classList.add("hidden");
+        setStatus("live", "Connected · live search ready");
+      } else { $("lockErr").textContent = "That token wasn't accepted."; }
+    } catch (e) { $("lockErr").textContent = "Couldn't reach the server."; }
+  }
+
+  // boot: decide live vs preview vs locked
+  (async function boot() {
+    render(SAMPLE, "Leeds");
+    function preview() {
+      state.live = false;
+      $("preview-banner").classList.remove("hidden");
+      setStatus("", "Preview — sample data");
+    }
+    // Static hosts (the shareable preview / any non-One-Roof origin) stay in
+    // preview mode without probing an API that isn't ours.
+    if (!/^\/(index\.html)?$/.test(location.pathname) || /claude|artifact/i.test(location.hostname)) {
+      return preview();
+    }
+    try {
+      var r = await fetch("/api/ping", { method: "POST", headers: { "x-uk-token": state.token } });
+      if (r.status === 200) { state.live = true; setStatus("live", "Connected · live search ready"); }
+      else if (r.status === 401) { showLock(); }        // our server, needs a token
+      else { preview(); }                                // not our API → preview
+    } catch (e) {
+      preview();                                          // no server reachable → preview
+    }
+  })();
+})();
+</script>
+</body>
+</html>
