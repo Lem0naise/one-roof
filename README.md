@@ -79,9 +79,10 @@ Bearer <token>` if locked).
 | OnTheMarket | sale + rent | `__NEXT_DATA__` | ✅ verified live |
 | Zoopla | sale + rent | unblocker (hosted) / browser (local) | needs a transport key |
 | OpenRent | **rent (direct landlord)** | browser / unblocker (JS-rendered prices) | needs a transport key |
+| SpareRoom | **rent (rooms / flatshares)** | direct (static `data-listing-*`) | ✅ parses live |
 
-All four dedupe into one record per property. More sites (SpareRoom rooms, Gumtree)
-are each a single adapter file implementing `PortalAdapter` — see `src/adapters/`.
+All dedupe into one record per property. Gumtree and other niche sites are each a
+single adapter file implementing `PortalAdapter` — see `src/adapters/`.
 
 ## The ten tools
 

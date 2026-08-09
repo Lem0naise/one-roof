@@ -10,19 +10,17 @@ import { parsePriceGBP, mapKind } from "../util.js";
  * from static HTML we still recover id, coords, beds, type and address.
  */
 
-function jsArray(html: string, name: string): any[] {
+/**
+ * Extract a numeric JS array (`var NAME = [ 1, 2, 3 ];`) from scraped HTML.
+ * These arrays only ever hold ids/coordinates, so parse the numbers directly —
+ * never eval scraped content (that would be remote code execution if a portal's
+ * page were tampered with).
+ */
+function jsArray(html: string, name: string): number[] {
   const m = html.match(new RegExp(`var\\s+${name}\\s*=\\s*(\\[[\\s\\S]*?\\])\\s*;`));
   if (!m) return [];
-  try {
-    return JSON.parse(m[1]!.replace(/,\s*\]/, "]"));
-  } catch {
-    try {
-      // eslint-disable-next-line no-new-func
-      return Function(`return ${m[1]}`)() as any[];
-    } catch {
-      return [];
-    }
-  }
+  const nums = m[1]!.match(/-?\d+(?:\.\d+)?/g);
+  return nums ? nums.map(Number).filter((n) => Number.isFinite(n)) : [];
 }
 
 export interface OpenRentPage {

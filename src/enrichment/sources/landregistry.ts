@@ -36,9 +36,18 @@ function s(binding: Record<string, { value: string }>, key: string): string | un
   return binding[key]?.value;
 }
 
+/**
+ * Sanitise a postcode for safe interpolation into SPARQL. UK postcodes contain
+ * only letters, digits and a space, so stripping everything else removes any
+ * quote/brace an attacker could use to break out of the string literal.
+ */
+function safePostcode(pc: string): string {
+  return pc.trim().toUpperCase().replace(/[^A-Z0-9 ]/g, "").slice(0, 8);
+}
+
 /** All recorded sales for a full postcode, newest first. */
 export async function soldByPostcode(postcode: string, limit = 50): Promise<Transaction[]> {
-  const pc = postcode.trim().toUpperCase();
+  const pc = safePostcode(postcode);
   const query = `${PREFIXES}
 SELECT ?amount ?date ?paon ?saon ?street ?town ?type ?newBuild ?estateType WHERE {
   ?txn lrppi:pricePaid ?amount ;
@@ -80,7 +89,7 @@ export async function soldAcrossPostcodes(
   opts: { kind?: PropertyKind; sinceIso?: string; limit?: number } = {},
 ): Promise<Transaction[]> {
   const { limit = 100 } = opts;
-  const values = postcodes.map((p) => `"${p.trim().toUpperCase()}"`).join(" ");
+  const values = postcodes.map((p) => `"${safePostcode(p)}"`).join(" ");
   const kindFilter =
     opts.kind && opts.kind !== "other"
       ? `?txn lrppi:propertyType ?type . FILTER(CONTAINS(LCASE(STR(?type)), "${

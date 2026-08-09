@@ -7,6 +7,7 @@ import { RightmoveAdapter } from "../adapters/rightmove/index.js";
 import { OnTheMarketAdapter } from "../adapters/onthemarket/index.js";
 import { ZooplaAdapter } from "../adapters/zoopla/index.js";
 import { OpenRentAdapter } from "../adapters/openrent/index.js";
+import { SpareRoomAdapter } from "../adapters/spareroom/index.js";
 import type { PortalAdapter } from "../core/adapter.js";
 import { federatedSearch } from "../federation/search.js";
 import { resolvePortalLocation } from "../federation/locate.js";
@@ -28,6 +29,7 @@ export function createContext(config: Config, cache: Cache = new MemoryCache()):
       transport: config.transports.openrent ?? "browser",
       unblocker: config.unblocker,
     }),
+    new SpareRoomAdapter({ transport: config.transports.spareroom ?? "direct", unblocker: config.unblocker }),
   ];
   return { config, enrichment: new EnrichmentClient(cache), adapters };
 }
