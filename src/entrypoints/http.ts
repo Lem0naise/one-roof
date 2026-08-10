@@ -164,15 +164,22 @@ async function handleApi(
     }
 
     // Cache miss → pull it live now (via the unblocker on a server), then cache
-    // the result so the next identical search is instant.
+    // the result so the next identical search is instant. Kept FAST: no inline
+    // enrichment (that's what made it slow); a background pass fills last-sold in
+    // after, and the base-layer areas already carry it.
     const location = await resolvePortalLocation(ctx.adapters, ctx.enrichment, query);
     if (!location) return send(res, 200, JSON.stringify({ status: "location_not_found" }));
     const usable = ctx.adapters.filter((a) => location.portalRefs[a.id]);
     const result = await federatedSearch(usable, ctx.enrichment, criteria, location, {
-      maxPerPortal: num(body.maxPerPortal) ?? 60,
-      enrichTop: 24,
+      maxPerPortal: num(body.maxPerPortal) ?? 40,
+      enrichTop: 0,
     });
-    if (ctx.store && result.results.length) ctx.store.add(result.results, query);
+    if (ctx.store && result.results.length) {
+      ctx.store.add(result.results, query);
+      // Fire-and-forget: enrich the freshly cached results so the next search
+      // shows last-sold. Never blocks the response.
+      void enrichInBackground(ctx, result.results);
+    }
     return send(
       res,
       200,
@@ -255,6 +262,25 @@ function num(v: unknown): number | undefined {
   if (v === undefined || v === null || v === "") return undefined;
   const n = Number(v);
   return Number.isFinite(n) ? n : undefined;
+}
+
+/**
+ * Enrich freshly cached live results with last-sold data, in the background.
+ * Mutates the (by-reference) stored listings so the next search shows it.
+ * Never awaited by a request; failures are swallowed.
+ */
+async function enrichInBackground(ctx: ReturnType<typeof createContext>, results: FederatedListing[]): Promise<void> {
+  for (const fed of results.slice(0, 40)) {
+    try {
+      const p = fed.primary;
+      const postcode = p.postcode ?? extractPostcode(p.address);
+      if (!postcode) continue;
+      const sold = await ctx.enrichment.soldHistory(postcode);
+      if (sold.length) fed.property = { transactions: sold.slice(0, 3), attributes: {} };
+    } catch {
+      /* best-effort */
+    }
+  }
 }
 
 /** Map a federated/stored listing to the compact row the UI renders. */

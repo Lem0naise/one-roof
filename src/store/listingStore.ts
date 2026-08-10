@@ -66,7 +66,10 @@ export class ListingStore {
       if (existing) {
         if (tag && !existing.areas.includes(tag)) existing.areas.push(tag);
       } else {
-        const stored: StoredListing = { ...fed, areas: tag ? [tag] : [] };
+        // Keep the same object reference so a later background enrichment that
+        // mutates the listing is reflected here without re-adding.
+        const stored = fed as StoredListing;
+        stored.areas = tag ? [tag] : [];
         this.snapshot.listings.push(stored);
         index.set(key, stored);
       }
