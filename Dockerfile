@@ -19,6 +19,7 @@ COPY package*.json ./
 RUN npm ci --omit=dev --ignore-scripts
 COPY --from=build /app/dist ./dist
 COPY public ./public
+COPY data ./data
 EXPOSE 8787
 # UK_PROPERTY_TOKENS must be provided at runtime (comma-separated bearer tokens).
 CMD ["node", "dist/entrypoints/http.js"]
