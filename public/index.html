@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>One Roof — every UK portal, one search</title>
+<title>One Roof: every UK portal in one search</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -254,7 +254,7 @@
 </head>
 <body>
   <div id="preview-banner" class="banner hidden">
-    <b>Preview mode</b> — showing sample results. Connect the hosted server for live cross-portal search.
+    <b>Preview mode.</b> These are sample results. Connect the hosted server for live search.
   </div>
 
   <header class="top">
@@ -275,10 +275,10 @@
       <div class="wrap">
         <h1>Every portal.<br>One search.<br><span class="u">The whole truth.</span></h1>
         <p class="lede">
-          Rightmove, Zoopla and OnTheMarket in a single query — <b>deduplicated</b>, so the same
-          flat listed three times shows once. Then each home is cross-referenced against
-          <b>HM Land Registry, EPC and crime data</b>: what it last sold for, its real £/sqft,
-          its energy rating. The numbers the portals don't put next to the asking price.
+          Search Rightmove, Zoopla and OnTheMarket at once. The same flat listed on all three shows
+          up <b>once</b>, not three times. Then every home gets checked against
+          <b>HM Land Registry, EPC and crime data</b>: what it last sold for, its real £/sqft, its
+          energy rating. The numbers the portals leave off the asking price.
         </p>
 
         <form class="console" id="console">
@@ -317,7 +317,7 @@
     <section class="results">
       <div class="wrap">
         <div class="results-head">
-          <h2 id="resultsTitle">Sample results — Leeds</h2>
+          <h2 id="resultsTitle">Sample results in Leeds</h2>
           <div class="count" id="resultsCount"></div>
         </div>
         <div class="grid" id="grid"></div>
@@ -328,14 +328,14 @@
       <div class="wrap">
         <h2>Use it inside Claude</h2>
         <p class="sub">
-          One Roof is an MCP server. Add it once and you can ask Claude or ChatGPT things like
+          One Roof is an MCP server. Add it once, then ask Claude or ChatGPT in plain English:
           <em>“2-bed flats in Leeds under £270k, good EPC, what did they last sell for?”</em>
-          — in plain English, with the same data you see here.
+          Same data you see here.
         </p>
         <div class="conn-grid">
           <div class="conn-card">
             <h3><span class="n">01</span> Claude Desktop &amp; Code</h3>
-            <p>Runs locally on your machine — no hosting, all portals. Add to your MCP config and restart Claude.</p>
+            <p>Runs on your own machine. No hosting needed, all portals. Add it to your MCP config and restart Claude.</p>
 <pre class="code"><span class="cmt">// claude_desktop_config.json</span>
 {
   "mcpServers": {
@@ -371,7 +371,7 @@ compare_listings · commute_search
 
   <footer class="foot">
     <div class="wrap">
-      <span>Open data: <b>HM Land Registry</b> · <b>EPC (MHCLG)</b> · <b>police.uk</b> · <b>Environment Agency</b> · <b>postcodes.io</b> — Open Government Licence.</span>
+      <span>Open data: <b>HM Land Registry</b> · <b>EPC (MHCLG)</b> · <b>police.uk</b> · <b>Environment Agency</b> · <b>postcodes.io</b>, under the Open Government Licence.</span>
       <span>Portal listings for personal use. <b>One Roof</b> · private build.</span>
     </div>
   </footer>
@@ -486,7 +486,7 @@ compare_listings · commute_search
   }
 
   function render(list, titleLoc) {
-    $("resultsTitle").textContent = (state.live ? "" : "Sample results — ") + (titleLoc || "");
+    $("resultsTitle").textContent = (state.live ? "" : "Sample results in ") + (titleLoc || "");
     var multi = list.filter(function (r) { return r.seenOn && r.seenOn.length > 1; }).length;
     $("resultsCount").innerHTML = "<b>" + list.length + "</b> homes · <b>" + multi + "</b> found on more than one portal";
     $("grid").innerHTML = list.map(card).join("");
@@ -527,7 +527,7 @@ compare_listings · commute_search
       if (res.status === 401) { showLock(); return; }
       var data = await res.json();
       $("grid").className = "grid";
-      if (data.status !== "ok") { render([], params.location); $("resultsTitle").textContent = "No location match — try a town or postcode"; return; }
+      if (data.status !== "ok") { render([], params.location); $("resultsTitle").textContent = "No location match. Try a town or postcode."; return; }
       setStatus("live", data.collectedAt ? "Updated " + relativeTime(data.collectedAt) : "complete coverage");
       var list = data.results || [];
       render(list, params.location);
@@ -539,7 +539,7 @@ compare_listings · commute_search
       }
     } catch (e) {
       $("grid").className = "grid";
-      setStatus("", "Search failed — " + e.message);
+      setStatus("", "Search failed. " + e.message);
     } finally {
       $("goBtn").disabled = false;
     }
@@ -606,7 +606,7 @@ compare_listings · commute_search
     function preview() {
       state.live = false;
       $("preview-banner").classList.remove("hidden");
-      setStatus("", "Preview — sample data");
+      setStatus("", "Preview mode, sample data");
     }
     // Static hosts (the shareable preview / any non-One-Roof origin) stay in
     // preview mode without probing an API that isn't ours.
