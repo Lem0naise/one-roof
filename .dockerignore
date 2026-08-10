@@ -3,7 +3,8 @@ dist
 .git
 scratch
 test
-data
+data/*
+!data/listings.json
 *.log
 .env
 .env.*
