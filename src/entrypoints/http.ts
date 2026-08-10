@@ -144,24 +144,27 @@ async function handleApi(
       maxBedrooms: num(body.maxBedrooms),
     };
 
-    // Prefer the collected snapshot: instant, never IP-blocked, links intact.
+    // Read-through cache: serve instantly from the snapshot when we have a hit.
     if (ctx.store?.loaded) {
       const hits = ctx.store.search(query, criteria, 120);
-      return send(
-        res,
-        200,
-        JSON.stringify({
-          status: "ok",
-          source: "snapshot",
-          collectedAt: ctx.store.collectedAt,
-          coveredAreas: ctx.store.coveredAreas,
-          coverage: hits.length ? "complete" : "no_match",
-          results: hits.map(searchRow),
-        }),
-      );
+      if (hits.length > 0) {
+        return send(
+          res,
+          200,
+          JSON.stringify({
+            status: "ok",
+            source: "cached",
+            collectedAt: ctx.store.collectedAt,
+            coveredAreas: ctx.store.coveredAreas,
+            coverage: "complete",
+            results: hits.map(searchRow),
+          }),
+        );
+      }
     }
 
-    // Live fallback (only viable from a residential IP, e.g. local).
+    // Cache miss → pull it live now (via the unblocker on a server), then cache
+    // the result so the next identical search is instant.
     const location = await resolvePortalLocation(ctx.adapters, ctx.enrichment, query);
     if (!location) return send(res, 200, JSON.stringify({ status: "location_not_found" }));
     const usable = ctx.adapters.filter((a) => location.portalRefs[a.id]);
@@ -169,6 +172,7 @@ async function handleApi(
       maxPerPortal: num(body.maxPerPortal) ?? 60,
       enrichTop: 24,
     });
+    if (ctx.store && result.results.length) ctx.store.add(result.results, query);
     return send(
       res,
       200,

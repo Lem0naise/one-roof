@@ -49,6 +49,31 @@ export class ListingStore {
   }
 
   /**
+   * Cache live-fetched results into the in-memory snapshot so the next identical
+   * search is instant. New records are tagged with the area; existing ones are
+   * refreshed. This is the "fills itself live" path.
+   */
+  add(results: FederatedListing[], area: string): void {
+    if (!this.snapshot) {
+      this.snapshot = { collectedAt: new Date().toISOString(), areas: [], listings: [] };
+    }
+    const tag = area.trim().toLowerCase();
+    if (tag && !this.snapshot.areas.includes(tag)) this.snapshot.areas.push(tag);
+    const index = new Map(this.snapshot.listings.map((l) => [`${l.primary.portal}:${l.primary.portalListingId}`, l]));
+    for (const fed of results) {
+      const key = `${fed.primary.portal}:${fed.primary.portalListingId}`;
+      const existing = index.get(key);
+      if (existing) {
+        if (tag && !existing.areas.includes(tag)) existing.areas.push(tag);
+      } else {
+        const stored: StoredListing = { ...fed, areas: tag ? [tag] : [] };
+        this.snapshot.listings.push(stored);
+        index.set(key, stored);
+      }
+    }
+  }
+
+  /**
    * Search the snapshot. Matches the query against area tags, address text and
    * postcode, then applies the structured filters. Sorted cheapest first.
    */

@@ -9,6 +9,7 @@ import { OnTheMarketAdapter } from "../adapters/onthemarket/index.js";
 import { ZooplaAdapter } from "../adapters/zoopla/index.js";
 import { OpenRentAdapter } from "../adapters/openrent/index.js";
 import { SpareRoomAdapter } from "../adapters/spareroom/index.js";
+import { makeUnblockerFetch } from "../adapters/unblocker.js";
 import type { PortalAdapter } from "../core/adapter.js";
 import { federatedSearch } from "../federation/search.js";
 import { resolvePortalLocation } from "../federation/locate.js";
@@ -19,9 +20,12 @@ import { TOOLS, type ToolContext } from "./tools.js";
  * in hosted mode, the web API — so both search the same way over the same cache.
  */
 export function createContext(config: Config, cache: Cache = new MemoryCache()): ToolContext {
+  // When an unblocker key is set, route the "direct" portals through it too so
+  // live pulls work from a datacentre IP (Render). Local mode leaves them direct.
+  const unblock = config.unblocker ? makeUnblockerFetch(config.unblocker) : undefined;
   const adapters: PortalAdapter[] = [
-    new RightmoveAdapter({ transport: config.transports.rightmove ?? "direct" }),
-    new OnTheMarketAdapter({ transport: config.transports.onthemarket ?? "direct" }),
+    new RightmoveAdapter({ transport: config.transports.rightmove ?? "direct", htmlGet: unblock }),
+    new OnTheMarketAdapter({ transport: config.transports.onthemarket ?? "direct", htmlGet: unblock }),
     new ZooplaAdapter({
       transport: config.transports.zoopla ?? "browser",
       unblocker: config.unblocker,

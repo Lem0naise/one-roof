@@ -162,18 +162,19 @@ export const TOOLS: ToolDef[] = [
         includeUnderOffer: Boolean(args.includeUnderOffer),
       };
 
-      // Snapshot-first: instant and never IP-blocked (the hosted default).
+      // Read-through cache: serve instantly on a snapshot hit, else pull live below.
       if (ctx.store?.loaded) {
         const hits = ctx.store.search(String(args.location ?? ""), criteria, 60);
-        return json({
-          status: "ok",
-          source: "snapshot",
-          collectedAt: ctx.store.collectedAt,
-          coveredAreas: ctx.store.coveredAreas,
-          count: hits.length,
-          note: hits.length ? undefined : "No matches in the current snapshot for that area/filters.",
-          listings: hits.map(listingRow),
-        });
+        if (hits.length > 0) {
+          return json({
+            status: "ok",
+            source: "cached",
+            collectedAt: ctx.store.collectedAt,
+            coveredAreas: ctx.store.coveredAreas,
+            count: hits.length,
+            listings: hits.map(listingRow),
+          });
+        }
       }
 
       const location = await resolvePortalLocation(ctx.adapters, ctx.enrichment, String(args.location));
@@ -189,6 +190,7 @@ export const TOOLS: ToolDef[] = [
       }
 
       const result = await federatedSearch(usable, ctx.enrichment, criteria, location);
+      if (ctx.store && result.results.length) ctx.store.add(result.results, String(args.location));
       ctx.lastSearch = { at: new Date().toISOString(), location: String(args.location), result };
 
       // Summarise for the model: compact listing rows + coverage + sources.
