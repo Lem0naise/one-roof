@@ -10,7 +10,7 @@ import { buildServer, createContext } from "../mcp/server.js";
 import { federatedSearch } from "../federation/search.js";
 import { resolvePortalLocation } from "../federation/locate.js";
 import { extractPostcode, extractPaon } from "../mcp/intelligence.js";
-import type { SearchCriteria } from "../core/types.js";
+import type { SearchCriteria, FederatedListing } from "../core/types.js";
 
 /**
  * Hosted entrypoint: a private, access-locked deployment for the operator and a
@@ -135,9 +135,7 @@ async function handleApi(
   const body = ((await readJson(req)) ?? {}) as Record<string, unknown>;
 
   if (path === "/api/search") {
-    const location = await resolvePortalLocation(ctx.adapters, ctx.enrichment, String(body.location ?? ""));
-    if (!location) return send(res, 200, JSON.stringify({ status: "location_not_found" }));
-    const usable = ctx.adapters.filter((a) => location.portalRefs[a.id]);
+    const query = String(body.location ?? "");
     const criteria: SearchCriteria = {
       transactionType: body.transactionType === "rent" ? "rent" : "sale",
       minPrice: num(body.minPrice),
@@ -145,6 +143,28 @@ async function handleApi(
       minBedrooms: num(body.minBedrooms),
       maxBedrooms: num(body.maxBedrooms),
     };
+
+    // Prefer the collected snapshot: instant, never IP-blocked, links intact.
+    if (ctx.store?.loaded) {
+      const hits = ctx.store.search(query, criteria, 120);
+      return send(
+        res,
+        200,
+        JSON.stringify({
+          status: "ok",
+          source: "snapshot",
+          collectedAt: ctx.store.collectedAt,
+          coveredAreas: ctx.store.coveredAreas,
+          coverage: hits.length ? "complete" : "no_match",
+          results: hits.map(searchRow),
+        }),
+      );
+    }
+
+    // Live fallback (only viable from a residential IP, e.g. local).
+    const location = await resolvePortalLocation(ctx.adapters, ctx.enrichment, query);
+    if (!location) return send(res, 200, JSON.stringify({ status: "location_not_found" }));
+    const usable = ctx.adapters.filter((a) => location.portalRefs[a.id]);
     const result = await federatedSearch(usable, ctx.enrichment, criteria, location, {
       maxPerPortal: num(body.maxPerPortal) ?? 60,
       enrichTop: 24,
@@ -154,28 +174,11 @@ async function handleApi(
       200,
       JSON.stringify({
         status: "ok",
+        source: "live",
         location: { label: location.label, centroid: location.centroid },
         coverage: result.coverage,
         sources: result.sources,
-        results: result.results.map((f) => ({
-          portal: f.primary.portal,
-          id: f.primary.portalListingId,
-          price: f.primary.price,
-          rentPeriod: f.primary.rentPeriod,
-          bedrooms: f.primary.bedrooms,
-          bathrooms: f.primary.bathrooms,
-          kind: f.primary.propertyKind,
-          address: f.primary.address,
-          url: f.primary.url,
-          image: f.primary.imageUrls[0],
-          seenOn: f.portalListings.map((p) => ({ portal: p.portal, price: p.price, url: p.url })),
-          pricePerSqft: f.pricePerSqft,
-          floorAreaSqm: f.primary.floorAreaSqm ?? f.property?.attributes?.epc?.floorAreaSqm,
-          epcRating: f.property?.attributes?.epc?.currentRating,
-          lastSold: f.property?.transactions?.[0]
-            ? { price: f.property.transactions[0].price, date: f.property.transactions[0].date }
-            : undefined,
-        })),
+        results: result.results.map(searchRow),
       }),
     );
   }
@@ -248,6 +251,29 @@ function num(v: unknown): number | undefined {
   if (v === undefined || v === null || v === "") return undefined;
   const n = Number(v);
   return Number.isFinite(n) ? n : undefined;
+}
+
+/** Map a federated/stored listing to the compact row the UI renders. */
+function searchRow(f: FederatedListing) {
+  return {
+    portal: f.primary.portal,
+    id: f.primary.portalListingId,
+    price: f.primary.price,
+    rentPeriod: f.primary.rentPeriod,
+    bedrooms: f.primary.bedrooms,
+    bathrooms: f.primary.bathrooms,
+    kind: f.primary.propertyKind,
+    address: f.primary.address,
+    url: f.primary.url,
+    image: f.primary.imageUrls[0],
+    seenOn: f.portalListings.map((p) => ({ portal: p.portal, price: p.price, url: p.url })),
+    pricePerSqft: f.pricePerSqft,
+    floorAreaSqm: f.primary.floorAreaSqm ?? f.property?.attributes?.epc?.floorAreaSqm,
+    epcRating: f.property?.attributes?.epc?.currentRating,
+    lastSold: f.property?.transactions?.[0]
+      ? { price: f.property.transactions[0].price, date: f.property.transactions[0].date }
+      : undefined,
+  };
 }
 
 main().catch((err) => {

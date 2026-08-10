@@ -10,3 +10,4 @@ data/
 .DS_Store
 scratch/
 .gstack/
+!data/listings.json

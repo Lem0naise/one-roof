@@ -415,6 +415,13 @@ compare_listings · commute_search
   ];
 
   var $ = function (id) { return document.getElementById(id); };
+  function relativeTime(iso) {
+    var then = Date.parse(iso); if (isNaN(then)) return "recently";
+    var mins = Math.round((Date.now() - then) / 60000);
+    if (mins < 60) return mins <= 1 ? "just now" : mins + " min ago";
+    var hrs = Math.round(mins / 60); if (hrs < 24) return hrs + "h ago";
+    return Math.round(hrs / 24) + "d ago";
+  }
   var fmtGBP = function (n) { return n || n === 0 ? "£" + Math.round(n).toLocaleString("en-GB") : "—"; };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); };
 
@@ -520,8 +527,15 @@ compare_listings · commute_search
       var data = await res.json();
       $("grid").className = "grid";
       if (data.status !== "ok") { render([], params.location); $("resultsTitle").textContent = "No location match — try a town or postcode"; return; }
-      setStatus("live", "Done · " + (data.coverage || "complete") + " coverage");
-      render(data.results || [], (data.location && data.location.label) || params.location);
+      setStatus("live", data.collectedAt ? "Updated " + relativeTime(data.collectedAt) : "complete coverage");
+      var list = data.results || [];
+      render(list, params.location);
+      if (list.length === 0 && data.coveredAreas && data.coveredAreas.length) {
+        $("resultsTitle").textContent = "No matches for “" + params.location + "”";
+        $("grid").innerHTML = '<div class="empty"><h3>Nothing here yet</h3>We currently cover <b>' +
+          data.coveredAreas.map(function (a) { return a.charAt(0).toUpperCase() + a.slice(1); }).join(", ") +
+          '</b>. Try one of those, or widen your price and bedroom filters.</div>';
+      }
     } catch (e) {
       $("grid").className = "grid";
       setStatus("", "Search failed — " + e.message);

@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { Config } from "../core/config.js";
 import { EnrichmentClient } from "../enrichment/client.js";
 import { MemoryCache, type Cache } from "../enrichment/cache.js";
+import { ListingStore } from "../store/listingStore.js";
 import { RightmoveAdapter } from "../adapters/rightmove/index.js";
 import { OnTheMarketAdapter } from "../adapters/onthemarket/index.js";
 import { ZooplaAdapter } from "../adapters/zoopla/index.js";
@@ -31,7 +32,8 @@ export function createContext(config: Config, cache: Cache = new MemoryCache()):
     }),
     new SpareRoomAdapter({ transport: config.transports.spareroom ?? "direct", unblocker: config.unblocker }),
   ];
-  return { config, enrichment: new EnrichmentClient(cache), adapters };
+  const store = new ListingStore(process.env.UK_PROPERTY_SNAPSHOT ?? "data/listings.json");
+  return { config, enrichment: new EnrichmentClient(cache), adapters, store };
 }
 
 export interface BuildServerOptions {

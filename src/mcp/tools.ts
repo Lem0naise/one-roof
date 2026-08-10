@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { Config } from "../core/config.js";
 import type { EnrichmentClient } from "../enrichment/client.js";
 import type { PortalAdapter } from "../core/adapter.js";
-import type { PropertyKind, SearchCriteria, LocationRef, SearchResult } from "../core/types.js";
+import type { PropertyKind, SearchCriteria, LocationRef, SearchResult, FederatedListing } from "../core/types.js";
 import { federatedSearch } from "../federation/search.js";
 import { resolvePortalLocation } from "../federation/locate.js";
 import {
@@ -25,6 +25,8 @@ export interface ToolContext {
   enrichment: EnrichmentClient;
   /** Portal adapters keyed by id (rightmove, onthemarket, zoopla). */
   adapters: PortalAdapter[];
+  /** Collected snapshot store; when loaded, searches read from it (fast, never blocked). */
+  store?: import("../store/listingStore.js").ListingStore;
   /** Provenance of the most recent search, surfaced by list_sources. */
   lastSearch?: { at: string; location: string; result: SearchResult };
 }
@@ -32,6 +34,26 @@ export interface ToolContext {
 /** Wrap any JSON-serialisable value as a tool text result. */
 function json(value: unknown): ToolResult {
   return { content: [{ type: "text", text: JSON.stringify(value, null, 2) }] };
+}
+
+/** Compact listing row shared by the snapshot and live search paths. */
+function listingRow(f: FederatedListing) {
+  return {
+    portal: f.primary.portal,
+    id: f.primary.portalListingId,
+    seenOn: f.portalListings.map((p) => ({ portal: p.portal, price: p.price, url: p.url })),
+    price: f.primary.price,
+    rentPeriod: f.primary.rentPeriod,
+    bedrooms: f.primary.bedrooms,
+    bathrooms: f.primary.bathrooms,
+    kind: f.primary.propertyKind,
+    address: f.primary.address,
+    url: f.primary.url,
+    pricePerSqft: f.pricePerSqft,
+    lastSold: f.property?.transactions?.[0]
+      ? { price: f.property.transactions[0].price, date: f.property.transactions[0].date }
+      : undefined,
+  };
 }
 
 export interface ToolResult {
@@ -129,6 +151,31 @@ export const TOOLS: ToolDef[] = [
       includeUnderOffer: z.boolean().optional(),
     },
     handler: async (args, ctx) => {
+      const criteria: SearchCriteria = {
+        transactionType: (args.transactionType as "sale" | "rent") ?? "sale",
+        minPrice: args.minPrice ? Number(args.minPrice) : undefined,
+        maxPrice: args.maxPrice ? Number(args.maxPrice) : undefined,
+        minBedrooms: args.minBedrooms ? Number(args.minBedrooms) : undefined,
+        maxBedrooms: args.maxBedrooms ? Number(args.maxBedrooms) : undefined,
+        propertyKinds: args.propertyKinds as PropertyKind[] | undefined,
+        radiusMiles: args.radiusMiles ? Number(args.radiusMiles) : undefined,
+        includeUnderOffer: Boolean(args.includeUnderOffer),
+      };
+
+      // Snapshot-first: instant and never IP-blocked (the hosted default).
+      if (ctx.store?.loaded) {
+        const hits = ctx.store.search(String(args.location ?? ""), criteria, 60);
+        return json({
+          status: "ok",
+          source: "snapshot",
+          collectedAt: ctx.store.collectedAt,
+          coveredAreas: ctx.store.coveredAreas,
+          count: hits.length,
+          note: hits.length ? undefined : "No matches in the current snapshot for that area/filters.",
+          listings: hits.map(listingRow),
+        });
+      }
+
       const location = await resolvePortalLocation(ctx.adapters, ctx.enrichment, String(args.location));
       if (!location) return json({ status: "location_not_found", query: args.location });
 
@@ -141,23 +188,13 @@ export const TOOLS: ToolDef[] = [
         });
       }
 
-      const criteria: SearchCriteria = {
-        transactionType: (args.transactionType as "sale" | "rent") ?? "sale",
-        minPrice: args.minPrice ? Number(args.minPrice) : undefined,
-        maxPrice: args.maxPrice ? Number(args.maxPrice) : undefined,
-        minBedrooms: args.minBedrooms ? Number(args.minBedrooms) : undefined,
-        maxBedrooms: args.maxBedrooms ? Number(args.maxBedrooms) : undefined,
-        propertyKinds: args.propertyKinds as PropertyKind[] | undefined,
-        radiusMiles: args.radiusMiles ? Number(args.radiusMiles) : undefined,
-        includeUnderOffer: Boolean(args.includeUnderOffer),
-      };
-
       const result = await federatedSearch(usable, ctx.enrichment, criteria, location);
       ctx.lastSearch = { at: new Date().toISOString(), location: String(args.location), result };
 
       // Summarise for the model: compact listing rows + coverage + sources.
       return json({
         status: "ok",
+        source: "live",
         coverage: result.coverage,
         count: result.results.length,
         sources: result.sources,
