@@ -101,7 +101,7 @@
 
   .console {
     margin-top: 34px; background: var(--surface); border: 1px solid var(--line-strong);
-    border-radius: 8px; box-shadow: 0 1px 0 var(--line), 0 18px 40px -34px rgb(var(--shadow) / 0.5);
+    border-radius: 8px; box-shadow: 0 1px 0 var(--line); /* crisp edge, no diffuse shadow */
   }
   .console .row { display: grid; grid-template-columns: 2.2fr 1fr 1fr 1.2fr auto; gap: 0; }
   .field { padding: 8px 16px; border-right: 1px solid var(--line); position: relative; }
@@ -232,7 +232,8 @@
 
   /* ── lock overlay ── */
   .lock { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: color-mix(in srgb, var(--paper) 94%, transparent); backdrop-filter: blur(6px); }
-  .lock .box { width: min(400px, 92vw); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 9px; padding: 26px; box-shadow: 0 30px 80px -40px rgb(var(--shadow) / 0.6); }
+  /* Floating modal: commit to elevation (soft shadow), no competing border. */
+  .lock .box { width: min(400px, 92vw); background: var(--surface); border: 0; border-radius: 9px; padding: 26px; box-shadow: 0 30px 80px -40px rgb(var(--shadow) / 0.6); }
   .lock h2 { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.02em; margin: 0 0 4px; font-size: 22px; }
   .lock p { color: var(--graphite); font-size: 13.5px; margin: 0 0 16px; }
   .lock input { width: 100%; padding: 11px 12px; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--paper); color: var(--ink); font: inherit; }
