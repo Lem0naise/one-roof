@@ -26,3 +26,20 @@ test("normaliseListItem parses price string, coords, and kind", () => {
   assert.ok(l.coordinates && typeof l.coordinates.lat === "number");
   assert.ok(l.address.length > 0);
 });
+
+test("extractNextData survives extra attributes on the script tag", async () => {
+  const { extractNextData } = await import("../src/adapters/util.ts");
+  const blob = JSON.stringify({ props: { initialReduxState: { results: { list: [{ id: "1" }] } } } });
+
+  // Regression: OnTheMarket added crossorigin="anonymous" to the tag. The old
+  // pattern required the tag to end right after the type attribute, so every
+  // search silently returned zero listings instead of failing loudly.
+  const withCrossorigin =
+    `<html><script id="__NEXT_DATA__" type="application/json" crossorigin="anonymous">${blob}</script></html>`;
+  assert.equal(extractNextData(withCrossorigin)?.props.initialReduxState.results.list.length, 1);
+
+  const plain = `<html><script id="__NEXT_DATA__" type="application/json">${blob}</script></html>`;
+  assert.equal(extractNextData(plain)?.props.initialReduxState.results.list.length, 1);
+
+  assert.equal(extractNextData("<html>no blob here</html>"), undefined);
+});

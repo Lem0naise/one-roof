@@ -18,7 +18,25 @@ export interface CollectPlan {
 }
 
 export const DEFAULT_PLAN: CollectPlan = {
-  areas: ["London", "Leeds", "Manchester"],
+  // "London" resolves to the whole Greater London footprint but returns a thin
+  // spread of it, so the busiest boroughs and commuter towns are collected in
+  // their own right. Anywhere not listed here still works: it falls through to
+  // a live portal search at query time.
+  areas: [
+    "London",
+    "Leeds",
+    "Manchester",
+    "Croydon",
+    "Bromley",
+    "Camden",
+    "Hackney",
+    "Ealing",
+    "Watford",
+    "Reading",
+    "Bristol",
+    "Birmingham",
+    "Glasgow",
+  ],
   types: ["sale", "rent"],
   bedrooms: [1, 2, 3, 4],
   maxPerPortalPerQuery: 30,
@@ -78,7 +96,22 @@ export async function collect(
   };
 }
 
+/**
+ * Keep only the images the surface can actually show. Image URLs were 1.8MB of
+ * a 6.3MB snapshot and the board renders one per home, so carrying twenty per
+ * listing is weight the server loads into memory for nothing.
+ */
+const IMAGES_KEPT = 2;
+
 export function writeSnapshot(snapshot: Snapshot, path: string): void {
   mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, JSON.stringify(snapshot));
+  const slim: Snapshot = {
+    ...snapshot,
+    listings: snapshot.listings.map((l) => ({
+      ...l,
+      primary: { ...l.primary, imageUrls: l.primary.imageUrls.slice(0, IMAGES_KEPT) },
+      portalListings: l.portalListings.map((p) => ({ ...p, imageUrls: p.imageUrls.slice(0, IMAGES_KEPT) })),
+    })),
+  };
+  writeFileSync(path, JSON.stringify(slim));
 }

@@ -4,7 +4,10 @@ import type { PropertyKind } from "../core/types.js";
 
 /** Extract and parse a `<script id="__NEXT_DATA__">` JSON blob. */
 export function extractNextData(html: string): any | undefined {
-  const m = html.match(/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/);
+  // Tolerate extra attributes on the tag. OnTheMarket added crossorigin="anonymous"
+  // and the stricter pattern silently stopped matching, which turned every
+  // OnTheMarket search into zero results with no error to notice.
+  const m = html.match(/<script id="__NEXT_DATA__" type="application\/json"[^>]*>([\s\S]*?)<\/script>/);
   if (!m) return undefined;
   try {
     return JSON.parse(m[1]!);
