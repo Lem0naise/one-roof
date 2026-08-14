@@ -80,7 +80,10 @@ build them:
 
 - **Pinned by the user for this build: a white / light surface.** Light is the ground,
   not a theme option.
-- A dark theme must remain available as a toggle.
+- **No dark theme.** The toggle was removed at the user's request; light is the only
+  ground the surface ships.
+- **No metaphor.** An earlier build dressed the surface as a station departure board.
+  The user removed it: it should read as a real site for finding a home.
 - The Connect-to-Claude setup content stays as real page content: local Claude
   Desktop/Code config, hosted connector URL + bearer header, and the tool list.
 - The name "One Roof" is **not** binding — the user left it open for this redesign.

@@ -29,15 +29,16 @@ against live UK data this build (25 offline tests pass).
 - **Zoopla adapter** — pluggable transport: a commercial unblocker (hosted, for DataDome)
   or a stealth browser (local). Parser validated against a synthetic fixture; field mapping
   is re-checked live the first time the unblocker key is set.
-- **Hosted web UI** (`public/index.html`) — "One Roof", built as a departure board: a
-  destination console, then one row per home rather than a card grid, carrying the asking
-  price, the portal stamps that show the cross-portal merge, the most recent Land Registry
-  sale in the same postcode, and how the asking price compares to it. Portal search rows
-  rarely carry a house number, so that sale is labelled as a nearby comparable unless the
-  house number matches the deed, in which case the row is marked "this home". White by
-  default with a night-board toggle. One self-contained file, no build step, behind a
-  bearer-token lock. Served by the http entrypoint alongside `/api/*` and `/mcp`. Design
-  system recorded in `DESIGN.md`; product truth in `PRODUCT.md`.
+- **Hosted web UI** (`public/index.html`) — "One Roof": a search panel, then one card per
+  home, each carrying the asking price, the portals it was found on, the most recent Land
+  Registry sale in the same postcode, and how the asking price compares to it. Portal
+  search rows rarely carry a house number, so that sale is labelled as a nearby comparable
+  unless the house number matches the deed, in which case the card is marked "this exact
+  home". Results page 24 at a time and can be sorted by price or by how far below the
+  nearby sales they sit. One self-contained file, no build step, open or behind a
+  bearer-token lock depending on `UK_PROPERTY_PUBLIC`. Served by the http entrypoint
+  alongside `/api/*` and `/mcp`. Design system recorded in `DESIGN.md`; product truth in
+  `PRODUCT.md`.
 - **Hosted deploy** — Dockerfile + `fly.toml`; ChatGPT deep-research `search`/`fetch`
   aliases on the MCP endpoint. See `DEPLOY.md`.
 
