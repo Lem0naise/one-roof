@@ -12,3 +12,7 @@ scratch/
 .gstack/
 !data/listings.json
 .impeccable/questions/
+
+# Local agent hook configs (machine-specific absolute paths)
+.codex/
+.cursor/
