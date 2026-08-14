@@ -27,6 +27,13 @@ const PORT = Number(process.env.PORT ?? 8787);
 /** Upper bound on rows in one search response. A covered city is ~450. */
 const MAX_ROWS = 500;
 
+/**
+ * How many incidental snapshot matches count as "we already have this place".
+ * Below it, the query gets a real portal search and the cached rows are merged
+ * in: one listing whose address happens to contain "LS6" is not an LS6 search.
+ */
+const CACHE_HIT_FLOOR = 12;
+
 function allowedTokens(): Set<string> {
   return new Set(
     (process.env.UK_PROPERTY_TOKENS ?? "")
@@ -152,12 +159,15 @@ async function handleApi(
       maxBedrooms: num(body.maxBedrooms),
     };
 
-    // Read-through cache: serve instantly from the snapshot when we have a hit.
-    // The board pages through the whole match set, so send all of it (bounded,
-    // and `total` says what the bound cut) rather than a silent top slice.
+    // Read-through cache: serve instantly from the snapshot, but only when the
+    // snapshot actually covers the place asked for. The board pages through the
+    // whole match set, so send all of it (bounded, and `total` says what the
+    // bound cut) rather than a silent top slice.
+    let cached: FederatedListing[] = [];
     if (ctx.store?.loaded) {
       const all = ctx.store.searchAll(query, criteria);
-      if (all.length > 0) {
+      cached = all;
+      if (all.length > 0 && (ctx.store.coversArea(query) || all.length >= CACHE_HIT_FLOOR)) {
         const hits = all.slice(0, MAX_ROWS);
         return send(
           res,
@@ -180,12 +190,38 @@ async function handleApi(
     // enrichment (that's what made it slow); a background pass fills last-sold in
     // after, and the base-layer areas already carry it.
     const location = await resolvePortalLocation(ctx.adapters, ctx.enrichment, query);
-    if (!location) return send(res, 200, JSON.stringify({ status: "location_not_found" }));
+    if (!location) {
+      // No portal could place the query. If the snapshot still matched a few
+      // rows, they beat an empty board.
+      if (cached.length) {
+        return send(
+          res,
+          200,
+          JSON.stringify({
+            status: "ok",
+            source: "cached",
+            collectedAt: ctx.store?.collectedAt,
+            coveredAreas: ctx.store?.coveredAreas,
+            coverage: "partial",
+            total: cached.length,
+            results: cached.slice(0, MAX_ROWS).map(searchRow),
+          }),
+        );
+      }
+      return send(res, 200, JSON.stringify({ status: "location_not_found" }));
+    }
     const usable = ctx.adapters.filter((a) => location.portalRefs[a.id]);
     const result = await federatedSearch(usable, ctx.enrichment, criteria, location, {
       maxPerPortal: num(body.maxPerPortal) ?? 40,
       enrichTop: 0,
     });
+    // Fold in any snapshot rows that matched this query. They were too few to
+    // answer with on their own, but they are still real homes in this search.
+    const seen = new Set(result.results.map((f) => `${f.primary.portal}:${f.primary.portalListingId}`));
+    const merged = result.results
+      .concat(cached.filter((f) => !seen.has(`${f.primary.portal}:${f.primary.portalListingId}`)))
+      .sort((a, b) => a.primary.price - b.primary.price);
+
     if (ctx.store && result.results.length) {
       ctx.store.add(result.results, query);
       // Fire-and-forget: enrich the freshly cached results so the next search
@@ -201,8 +237,8 @@ async function handleApi(
         location: { label: location.label, centroid: location.centroid },
         coverage: result.coverage,
         sources: result.sources,
-        total: result.results.length,
-        results: result.results.map(searchRow),
+        total: merged.length,
+        results: merged.slice(0, MAX_ROWS).map(searchRow),
       }),
     );
   }

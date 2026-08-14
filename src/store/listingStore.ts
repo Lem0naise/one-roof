@@ -111,6 +111,21 @@ export class ListingStore {
     return this.searchAll(query, criteria).slice(0, limit);
   }
 
+  /**
+   * True when the query names an area the snapshot was actually collected for.
+   * A stray address substring is not coverage: "LS6" appears in one Leeds
+   * listing's address text, which says nothing about whether we hold LS6.
+   */
+  coversArea(query: string): boolean {
+    if (!this.snapshot) return false;
+    const q = query.trim().toLowerCase();
+    if (!q) return false;
+    return this.snapshot.areas.some((a) => {
+      const area = a.toLowerCase();
+      return q === area || q.includes(area);
+    });
+  }
+
   private matchesArea(item: StoredListing, q: string): boolean {
     if (item.areas.some((a) => a.toLowerCase() === q || q.includes(a.toLowerCase()))) return true;
     const p = item.primary;
