@@ -77,10 +77,11 @@ export class ListingStore {
   }
 
   /**
-   * Search the snapshot. Matches the query against area tags, address text and
-   * postcode, then applies the structured filters. Sorted cheapest first.
+   * Search the snapshot and return every match, cheapest first. Callers that
+   * only want a page of it use `search`; the web board asks for all of them so
+   * a visitor can page through the whole city rather than a silent top slice.
    */
-  search(query: string, criteria: SearchCriteria, limit = 120): StoredListing[] {
+  searchAll(query: string, criteria: SearchCriteria): StoredListing[] {
     if (!this.snapshot) return [];
     const q = query.trim().toLowerCase();
     const out: StoredListing[] = [];
@@ -102,7 +103,12 @@ export class ListingStore {
       out.push(item);
     }
     out.sort((a, b) => a.primary.price - b.primary.price);
-    return out.slice(0, limit);
+    return out;
+  }
+
+  /** The first `limit` matches. */
+  search(query: string, criteria: SearchCriteria, limit = 120): StoredListing[] {
+    return this.searchAll(query, criteria).slice(0, limit);
   }
 
   private matchesArea(item: StoredListing, q: string): boolean {

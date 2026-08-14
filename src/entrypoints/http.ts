@@ -9,7 +9,7 @@ import { loadConfig } from "../core/config.js";
 import { buildServer, createContext } from "../mcp/server.js";
 import { federatedSearch } from "../federation/search.js";
 import { resolvePortalLocation } from "../federation/locate.js";
-import { extractPostcode, extractPaon } from "../mcp/intelligence.js";
+import { extractPostcode, extractPaon, saleFor } from "../mcp/intelligence.js";
 import type { SearchCriteria, FederatedListing } from "../core/types.js";
 
 /**
@@ -23,6 +23,9 @@ import type { SearchCriteria, FederatedListing } from "../core/types.js";
  */
 
 const PORT = Number(process.env.PORT ?? 8787);
+
+/** Upper bound on rows in one search response. A covered city is ~450. */
+const MAX_ROWS = 500;
 
 function allowedTokens(): Set<string> {
   return new Set(
@@ -130,7 +133,7 @@ async function handleApi(
   res: ServerResponse,
   ctx: ReturnType<typeof createContext>,
 ): Promise<void> {
-  if (path === "/api/ping") return send(res, 200, JSON.stringify({ ok: true }));
+  if (path === "/api/ping") return send(res, 200, JSON.stringify({ ok: true, public: isPublic() }));
 
   const body = ((await readJson(req)) ?? {}) as Record<string, unknown>;
 
@@ -145,9 +148,12 @@ async function handleApi(
     };
 
     // Read-through cache: serve instantly from the snapshot when we have a hit.
+    // The board pages through the whole match set, so send all of it (bounded,
+    // and `total` says what the bound cut) rather than a silent top slice.
     if (ctx.store?.loaded) {
-      const hits = ctx.store.search(query, criteria, 120);
-      if (hits.length > 0) {
+      const all = ctx.store.searchAll(query, criteria);
+      if (all.length > 0) {
+        const hits = all.slice(0, MAX_ROWS);
         return send(
           res,
           200,
@@ -156,7 +162,8 @@ async function handleApi(
             source: "cached",
             collectedAt: ctx.store.collectedAt,
             coveredAreas: ctx.store.coveredAreas,
-            coverage: "complete",
+            coverage: hits.length < all.length ? "partial" : "complete",
+            total: all.length,
             results: hits.map(searchRow),
           }),
         );
@@ -189,6 +196,7 @@ async function handleApi(
         location: { label: location.label, centroid: location.centroid },
         coverage: result.coverage,
         sources: result.sources,
+        total: result.results.length,
         results: result.results.map(searchRow),
       }),
     );
@@ -300,9 +308,7 @@ function searchRow(f: FederatedListing) {
     pricePerSqft: f.pricePerSqft,
     floorAreaSqm: f.primary.floorAreaSqm ?? f.property?.attributes?.epc?.floorAreaSqm,
     epcRating: f.property?.attributes?.epc?.currentRating,
-    lastSold: f.property?.transactions?.[0]
-      ? { price: f.property.transactions[0].price, date: f.property.transactions[0].date }
-      : undefined,
+    lastSale: saleFor(f.primary.address, f.property?.transactions),
   };
 }
 
