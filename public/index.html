@@ -444,7 +444,7 @@ footer.foot .fnm { font-size: 15px; font-weight: 800; color: var(--ink); letter-
         </div>
       </form>
       <p class="fineprint">
-        <span id="coverage">London, Leeds and Manchester come from a cached snapshot. Anywhere else is searched live across the portals.</span>
+        <span id="coverage">Some areas are cached for instant results. Anywhere else is searched live across the portals.</span>
         <span>A nearby sale is the latest Land Registry record in the same postcode, not always this exact home.</span>
       </p>
     </div>
@@ -784,6 +784,18 @@ Authorization: Bearer YOUR_TOKEN</pre>
     el.innerHTML = one + one + one + one;
   }
 
+  /* The cached areas are whatever the server actually holds, so let it say so
+     rather than hardcoding a list that goes stale the next time the snapshot
+     is collected. */
+  function setCoverage(areas) {
+    if (!Array.isArray(areas) || !areas.length) return;
+    var names = areas.map(titleCase);
+    var head = names.slice(0, 3).join(", ");
+    var rest = names.length > 3 ? " and " + (names.length - 3) + " more areas" : "";
+    $("coverage").textContent =
+      head + rest + " are cached for instant results. Anywhere else is searched live across the portals.";
+  }
+
   function setLamp(kind, text) {
     $("lamp").className = "dot" + (kind ? " " + kind : "");
     $("lampText").textContent = text;
@@ -827,6 +839,7 @@ Authorization: Bearer YOUR_TOKEN</pre>
       }
 
       state.total = typeof data.total === "number" ? data.total : (data.results || []).length;
+      setCoverage(data.coveredAreas);
       setLamp("on", data.collectedAt ? "Updated " + ago(data.collectedAt) : "Live");
       if (data.collectedAt) {
         $("boardNote").textContent = "Snapshot taken " + ago(data.collectedAt) +
