@@ -163,6 +163,16 @@ async function main(): Promise<void> {
   httpServer.listen(PORT, () => {
     const lock = isPublic() ? "PUBLIC (open)" : `${allowedTokens().size} token(s)`;
     process.stderr.write(`uk-property-mcp (hosted) on :${PORT} — UI at /, MCP at /mcp — ${lock}\n`);
+    // First thing to check on a fresh deploy: did the snapshot ship with the
+    // image? Without it every search falls through to a live portal fetch.
+    const store = ctx.store;
+    if (store?.loaded) {
+      process.stderr.write(
+        `snapshot: ${store.size} listings across ${store.coveredAreas.join(", ")} (collected ${store.collectedAt})\n`,
+      );
+    } else {
+      process.stderr.write("snapshot: NOT LOADED — data/listings.json missing, every search will go live\n");
+    }
   });
 }
 
