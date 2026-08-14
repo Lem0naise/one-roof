@@ -2,7 +2,8 @@
 
 Unified UK housing search as an MCP server. Federates listings across Rightmove,
 Zoopla and OnTheMarket, deduplicates the same flat across portals, and joins every
-result to UK open government data — last-sold price (Land Registry), true floor area
+result to UK open government data: the last recorded sale in that postcode (Land
+Registry, address-matched where the listing carries a house number), true floor area
 and EPC rating, £/sqft, council tax band, flood risk, crime, schools.
 
 Plugs into Claude Desktop / Claude Code (local) or a private, access-locked hosted
@@ -11,7 +12,7 @@ instance for ChatGPT and Claude web.
 ## Status
 
 Feature-complete across sourcing, enrichment, federation, and a hosted UI. Verified
-against live UK data this build (22 offline tests pass).
+against live UK data this build (25 offline tests pass).
 
 - **Open-data enrichment** — live over keyless UK open data (EPC optional): postcodes.io
   geocoding (incl. terminated-postcode fallback), HM Land Registry Price Paid via SPARQL,
@@ -28,10 +29,15 @@ against live UK data this build (22 offline tests pass).
 - **Zoopla adapter** — pluggable transport: a commercial unblocker (hosted, for DataDome)
   or a stealth browser (local). Parser validated against a synthetic fixture; field mapping
   is re-checked live the first time the unblocker key is set.
-- **Hosted web UI** (`public/index.html`) — "One Roof", a property-intelligence terminal:
-  search console, deduped record cards with a last-sold / £-per-sqft / EPC-band "truth
-  strip" and cross-portal stamps, plus a Connect-to-Claude panel. Theme-aware, responsive,
-  behind a bearer-token lock. Served by the http entrypoint alongside `/api/*` and `/mcp`.
+- **Hosted web UI** (`public/index.html`) — "One Roof", built as a departure board: a
+  destination console, then one row per home rather than a card grid, carrying the asking
+  price, the portal stamps that show the cross-portal merge, the most recent Land Registry
+  sale in the same postcode, and how the asking price compares to it. Portal search rows
+  rarely carry a house number, so that sale is labelled as a nearby comparable unless the
+  house number matches the deed, in which case the row is marked "this home". White by
+  default with a night-board toggle. One self-contained file, no build step, behind a
+  bearer-token lock. Served by the http entrypoint alongside `/api/*` and `/mcp`. Design
+  system recorded in `DESIGN.md`; product truth in `PRODUCT.md`.
 - **Hosted deploy** — Dockerfile + `fly.toml`; ChatGPT deep-research `search`/`fetch`
   aliases on the MCP endpoint. See `DEPLOY.md`.
 
