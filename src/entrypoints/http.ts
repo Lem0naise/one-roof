@@ -97,6 +97,11 @@ async function main(): Promise<void> {
     if (req.method === "GET" && (path === "/" || path === "/index.html")) {
       return send(res, 200, ui, "text/html; charset=utf-8");
     }
+    // Open to anyone with the link, but not to crawlers: the board carries
+    // portal listings for personal use and links back to the source (NOTICE.md).
+    if (req.method === "GET" && path === "/robots.txt") {
+      return send(res, 200, "User-agent: *\nDisallow: /\n", "text/plain; charset=utf-8");
+    }
     if (req.method === "GET" && path === "/health") {
       return send(res, 200, JSON.stringify({ ok: true, mode: "hosted" }));
     }
