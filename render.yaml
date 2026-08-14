@@ -21,7 +21,7 @@ services:
         value: hosted
       - key: UK_PROPERTY_PUBLIC
         value: "true"        # public experiment; set false + UK_PROPERTY_TOKENS to lock it
-      - key: UNBLOCKER_PROVIDER
-        sync: false          # set in the Render dashboard (secret)
-      - key: UNBLOCKER_API_KEY
-        sync: false
+# Optional, add later in the Render dashboard (Environment tab), not needed to
+# deploy: UNBLOCKER_PROVIDER + UNBLOCKER_API_KEY bring Zoopla and OpenRent in
+# from a datacentre IP, EPC_API_EMAIL + EPC_API_KEY fill EPC band and price per
+# square foot.
