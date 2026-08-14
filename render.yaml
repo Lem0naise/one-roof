@@ -13,6 +13,10 @@ services:
     plan: free
     healthCheckPath: /health
     envVars:
+      # Render routes to this port; the Dockerfile's own ENV PORT is only a
+      # local default, so pin it here rather than relying on port sniffing.
+      - key: PORT
+        value: "10000"
       - key: UK_PROPERTY_MODE
         value: hosted
       - key: UK_PROPERTY_PUBLIC
