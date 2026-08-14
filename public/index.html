@@ -3,339 +3,645 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>One Roof: every UK portal in one search</title>
+<title>One Roof: every UK portal on one board</title>
+<meta name="description" content="Search Rightmove, Zoopla and OnTheMarket at once. One home, one row. Every home carries the most recent Land Registry sale in the same postcode, and how the asking price compares." />
+<meta name="theme-color" content="#0b0c0e" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Martian+Mono:wdth,wght@75..112.5,400..700&display=swap" rel="stylesheet" />
 <style>
-  /* ─────────────────────────────────────────────────────────────
-     One Roof — a property intelligence terminal.
-     Aesthetic: a modern chartered-surveyor's record / OS map key.
-     Not any portal's colours; data set in mono like a Land Registry entry.
-     ───────────────────────────────────────────────────────────── */
-  :root {
-    --paper: #e7e9e2;        /* pale sage map-paper */
-    --surface: #f6f7f2;      /* lighter record card */
-    --surface-2: #eef0e8;
-    --ink: #18242a;          /* deep slate ink */
-    --ink-soft: #35454d;
-    --graphite: #5d6a6f;     /* secondary text */
-    --line: #cfd4c9;         /* hairline */
-    --line-strong: #b7bfae;
-    --signal: #0b7a5e;       /* viridian — verified/true */
-    --signal-ink: #06231b;
-    --flag: #b4491f;         /* survey orange — price cut / attention */
-    --shadow: 20 30 30;
+/* ═══════════════════════════════════════════════════════════════
+   ONE ROOF — the board.
+   A UK station information board rendered as printed white vitreous
+   enamel: black locator bands, hairline rules, split-flap rows.
+   Not dot-matrix, not a portal skin, not a card grid.
+   ═══════════════════════════════════════════════════════════════ */
 
-    /* Authentic EPC band colours (gov.uk scale) */
-    --epc-a: #008054; --epc-b: #19b459; --epc-c: #8dce46;
-    --epc-d: #ffd500; --epc-e: #fcaa65; --epc-f: #ef8023; --epc-g: #e9153b;
+:root {
+  color-scheme: light;
 
-    --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-    --font-body: "Hanken Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
-    --font-mono: "Spline Sans Mono", ui-monospace, "SF Mono", Menlo, monospace;
-    --r: 4px;
-  }
-  :root:not([data-theme="light"]) {
-    @media (prefers-color-scheme: dark) {
-      --paper: #10171a; --surface: #172227; --surface-2: #1c292f;
-      --ink: #eef1ea; --ink-soft: #c3ccc7; --graphite: #8b9691;
-      --line: #263338; --line-strong: #35464c;
-      --signal: #3fbf9a; --signal-ink: #eafff8; --flag: #e2794f;
-      --shadow: 0 0 0;
-    }
-  }
-  :root[data-theme="dark"] {
-    --paper: #10171a; --surface: #172227; --surface-2: #1c292f;
-    --ink: #eef1ea; --ink-soft: #c3ccc7; --graphite: #8b9691;
-    --line: #263338; --line-strong: #35464c;
-    --signal: #3fbf9a; --signal-ink: #eafff8; --flag: #e2794f;
-    --shadow: 0 0 0;
-  }
+  --face:      #ffffff;   /* the enamel sign face */
+  --face-2:    #f2f1ec;   /* recessed panel, photo plate */
+  --face-3:    #e8e7e0;
+  --line:      #d8d7d0;   /* hairline rule */
+  --line-hard: #0b0c0e;   /* the sign edge */
 
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body {
-    margin: 0; background: var(--paper); color: var(--ink);
-    font-family: var(--font-body); font-size: 16px; line-height: 1.5;
-    font-feature-settings: "ss01";
-    -webkit-font-smoothing: antialiased;
-  }
-  a { color: inherit; }
-  .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+  --text:      #0b0c0e;
+  --text-2:    #474a4e;
+  --text-3:    #6b6f74;
 
-  /* ── Top bar ─────────────────────────────────────────── */
-  header.top {
-    position: sticky; top: 0; z-index: 40;
-    background: color-mix(in srgb, var(--paper) 88%, transparent);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--line);
-  }
-  .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 16px; }
-  .brand { display: flex; align-items: baseline; gap: 10px; text-decoration: none; }
-  .brand .mark {
-    font-family: var(--font-display); font-weight: 800; letter-spacing: -0.03em;
-    font-size: 21px; color: var(--ink);
-  }
-  .brand .mark b { color: var(--signal); }
-  .brand .tag { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--graphite); }
-  .top-actions { display: flex; align-items: center; gap: 8px; }
-  .ghost {
-    font: inherit; font-size: 13px; color: var(--ink-soft); background: transparent;
-    border: 1px solid var(--line-strong); border-radius: var(--r); padding: 10px 13px; cursor: pointer;
-    min-height: 40px;
-  }
-  .ghost:hover { border-color: var(--signal); color: var(--signal); }
+  --band-bg:   #0b0c0e;   /* the black locator band */
+  --band-fg:   #ffffff;
+  --band-fg-2: #9da1a6;
 
-  /* ── Hero + console ──────────────────────────────────── */
-  .hero { padding: 64px 0 28px; }
-  .hero h1 {
-    font-family: var(--font-display); font-weight: 800; letter-spacing: -0.035em;
-    line-height: 0.98; margin: 0 0 18px;
-    font-size: clamp(38px, 6.4vw, 76px);
+  --signal:    #d0021b;   /* the change since it last sold */
+
+  --epc-a:#008054; --epc-b:#19b459; --epc-c:#8dce46;
+  --epc-d:#ffd500; --epc-e:#fcaa65; --epc-f:#ef8023; --epc-g:#e9153b;
+
+  --sign: "Archivo", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --data: "Martian Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --pad: 24px;
+  --hdr: 54px;
+}
+
+/* The night board. Light is the ground here; dark is a deliberate
+   switch, never inherited from the OS. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --face:      #0c0d0f;
+  --face-2:    #15171a;
+  --face-3:    #1d2024;
+  --line:      #282b2f;
+  --line-hard: #e9e7e1;
+  --text:      #f2f1ec;
+  --text-2:    #b6babe;
+  --text-3:    #8b9095;
+  --band-bg:   #e9e7e1;
+  --band-fg:   #0b0c0e;
+  --band-fg-2: #4a4d51;
+  --signal:    #ff4d4d;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: var(--face);
+  color: var(--text);
+  font-family: var(--sign);
+  font-size: 16.5px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+img { max-width: 100%; display: block; }
+a { color: inherit; text-decoration: none; }
+button, input { font: inherit; color: inherit; }
+
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 var(--pad); }
+.data { font-family: var(--data); font-variant-numeric: tabular-nums; }
+
+/* Sign lettering: expanded grotesk caps, the way an enamel plate is set. */
+.sgn {
+  font-weight: 700; font-stretch: 112%;
+  text-transform: uppercase; letter-spacing: .09em;
+}
+
+.skip {
+  position: absolute; left: -9999px; top: 0; z-index: 100;
+  background: var(--band-bg); color: var(--band-fg);
+  padding: 12px 18px; font-size: 13px;
+}
+.skip:focus { left: 0; }
+
+/* ── The platform sign ─────────────────────────────────────── */
+header.sign {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--band-bg); color: var(--band-fg);
+  height: var(--hdr);
+}
+.sign .wrap { display: flex; align-items: center; justify-content: space-between; height: var(--hdr); gap: 14px; }
+.brand { display: flex; align-items: center; gap: 11px; }
+.brand svg { width: 17px; height: 17px; flex: none; }
+.brand .nm { font-size: 16px; font-weight: 800; font-stretch: 118%; text-transform: uppercase; letter-spacing: .13em; white-space: nowrap; }
+.sign-act { display: flex; align-items: center; gap: 6px; }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 10.5px; font-weight: 700; font-stretch: 108%;
+  text-transform: uppercase; letter-spacing: .12em;
+  color: var(--band-fg-2);
+  border: 1px solid color-mix(in srgb, var(--band-fg) 26%, transparent);
+  padding: 6px 10px; white-space: nowrap;
+}
+.lamp { width: 6px; height: 6px; border-radius: 50%; background: var(--band-fg-2); flex: none; }
+.lamp.on   { background: #27c07a; box-shadow: 0 0 0 3px rgba(39,192,122,.22); }
+.lamp.busy { background: var(--signal); animation: blink 1.05s steps(2, jump-none) infinite; }
+@keyframes blink { 50% { opacity: .25; } }
+
+.tbtn {
+  display: grid; place-items: center;
+  width: 38px; height: 38px; background: none; cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--band-fg) 26%, transparent);
+  color: var(--band-fg);
+}
+.tbtn svg { width: 15px; height: 15px; }
+.tbtn:hover { background: color-mix(in srgb, var(--band-fg) 12%, transparent); }
+.jump {
+  font-size: 11px; font-weight: 700; font-stretch: 108%;
+  text-transform: uppercase; letter-spacing: .11em;
+  color: var(--band-fg); padding: 11px 13px; cursor: pointer;
+  background: none; border: 1px solid color-mix(in srgb, var(--band-fg) 26%, transparent);
+}
+.jump:hover { background: var(--band-fg); color: var(--band-bg); }
+
+/* ── Notice strip ──────────────────────────────────────────── */
+.notice {
+  background: var(--face-2);
+  border-bottom: 1px solid var(--line);
+  font-size: 13px; color: var(--text-2);
+}
+.notice .wrap { display: flex; align-items: center; gap: 10px; padding-top: 11px; padding-bottom: 11px; }
+.notice b { color: var(--text); font-weight: 700; }
+.notice .lamp { background: var(--signal); }
+.hidden { display: none !important; }
+
+/* ── The thesis ────────────────────────────────────────────── */
+.head { padding: clamp(48px, 7vw, 92px) 0 0; }
+h1 {
+  margin: 0 0 26px;
+  font-size: clamp(34px, 6.1vw, 88px);
+  font-weight: 800; font-stretch: 108%;
+  text-transform: uppercase;
+  letter-spacing: -.024em;
+  line-height: .93;
+  max-width: 19ch;
+}
+h1 .plate-word {
+  display: inline-block;
+  background: var(--band-bg); color: var(--band-fg);
+  padding: .06em .22em .1em;
+  margin-top: .1em;
+}
+.lede {
+  margin: 0 0 34px; max-width: 68ch;
+  font-size: clamp(15.5px, 1.35vw, 18px);
+  line-height: 1.62; color: var(--text-2);
+}
+.lede b { color: var(--text); font-weight: 700; }
+.lede { text-wrap: pretty; }
+
+/* ── The destination console ───────────────────────────────── */
+.console { border: 2px solid var(--line-hard); background: var(--face); }
+.crow { display: grid; grid-template-columns: 1.7fr 1fr .8fr 1fr auto; }
+.fld {
+  padding: 11px 16px 12px; border-right: 1px solid var(--line);
+  display: flex; flex-direction: column; justify-content: center; min-height: 74px;
+}
+.fld:nth-child(4) { border-right: 0; }
+.fld > label, .fld > .lbl {
+  font-size: 9.5px; font-weight: 700; font-stretch: 108%;
+  text-transform: uppercase; letter-spacing: .15em;
+  color: var(--text-3); margin-bottom: 5px;
+}
+.fld input {
+  width: 100%; border: 0; background: none; padding: 2px 0;
+  font-size: 17.5px; font-weight: 600; font-stretch: 104%; letter-spacing: -.01em;
+  outline: none;
+}
+.fld input::placeholder { color: var(--text-3); font-weight: 400; }
+
+.seg { display: flex; border: 1px solid var(--line-hard); width: fit-content; }
+.seg button {
+  background: none; border: 0; cursor: pointer;
+  padding: 7px 15px; min-height: 32px;
+  font-size: 11.5px; font-weight: 700; font-stretch: 108%;
+  text-transform: uppercase; letter-spacing: .1em; color: var(--text-3);
+}
+.seg button + button { border-left: 1px solid var(--line-hard); }
+.seg button[aria-pressed="true"] { background: var(--line-hard); color: var(--face); }
+
+.go {
+  background: var(--line-hard); color: var(--face); border: 0; cursor: pointer;
+  padding: 0 clamp(20px, 2.6vw, 40px); min-height: 74px;
+  font-size: 13px; font-weight: 800; font-stretch: 112%;
+  text-transform: uppercase; letter-spacing: .12em; white-space: nowrap;
+  transition: background .16s ease;
+}
+.go:hover { background: var(--signal); }
+.go:disabled { opacity: .5; cursor: progress; }
+
+.cfoot {
+  border-top: 1px solid var(--line); background: var(--face-2);
+  padding: 11px 16px; display: flex; flex-wrap: wrap; gap: 6px 20px;
+  font-size: 12.5px; color: var(--text-3); line-height: 1.45;
+}
+.cfoot span { display: inline-flex; align-items: center; gap: 7px; }
+
+/* ── The board ─────────────────────────────────────────────── */
+.board { padding: clamp(40px, 5vw, 64px) 0 0; scroll-margin-top: var(--hdr); }
+
+.dest {
+  position: sticky; top: var(--hdr); z-index: 30;
+  background: var(--band-bg); color: var(--band-fg);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; padding: 13px 16px; min-height: 48px;
+}
+.dest .to { font-size: clamp(13px, 1.5vw, 17px); font-weight: 800; font-stretch: 114%; text-transform: uppercase; letter-spacing: .1em; }
+.dest .tally { font-size: 11px; font-weight: 600; font-stretch: 106%; text-transform: uppercase; letter-spacing: .1em; color: var(--band-fg-2); text-align: right; }
+.dest .tally b { color: var(--band-fg); font-weight: 700; }
+
+.cols {
+  display: grid;
+  grid-template-columns: 200px 172px minmax(0,1fr) 176px 108px;
+  border-bottom: 1px solid var(--line-hard);
+}
+.cols span {
+  padding: 9px 16px;
+  font-size: 9.5px; font-weight: 700; font-stretch: 108%;
+  text-transform: uppercase; letter-spacing: .15em; color: var(--text-3);
+}
+.cols span:first-child { visibility: hidden; }
+.cols span:last-child { text-align: center; }
+
+.rows { border-bottom: 1px solid var(--line-hard); }
+
+.brow {
+  display: grid;
+  grid-template-columns: 200px 172px minmax(0,1fr) 176px 108px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+  transition: background .14s ease;
+}
+.brow:last-child { border-bottom: 0; }
+.brow:hover { background: var(--face-2); }
+.brow:hover .addr { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+.brow:hover .onward { opacity: 1; transform: translateX(0); }
+
+.plate {
+  position: relative; align-self: stretch; min-height: 134px;
+  background: var(--face-3); overflow: hidden;
+  border-right: 1px solid var(--line);
+}
+.plate img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+.plate .noimg {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-size: 9.5px; font-weight: 700; font-stretch: 108%;
+  text-transform: uppercase; letter-spacing: .14em; color: var(--text-3);
+}
+.stamps { position: absolute; left: 0; bottom: 0; display: flex; }
+.stamps i {
+  font-style: normal; background: #0b0c0e; color: #fff;
+  font-family: var(--data); font-size: 9px; font-weight: 700; font-stretch: 75%;
+  letter-spacing: .05em; padding: 4px 6px;
+}
+.stamps i + i { border-left: 1px solid rgba(255,255,255,.32); }
+
+.cell { padding: 16px; min-width: 0; }
+
+.ask-n {
+  font-family: var(--data); font-size: clamp(19px, 1.75vw, 23px);
+  font-weight: 600; font-stretch: 80%; letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums; line-height: 1.1;
+}
+
+.addr {
+  margin: 0 0 5px; font-size: 14px; font-weight: 700; font-stretch: 106%;
+  text-transform: uppercase; letter-spacing: .035em; line-height: 1.32;
+}
+.spec { font-size: 13px; color: var(--text-2); }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+.chip {
+  font-size: 9.5px; font-weight: 700; font-stretch: 106%;
+  text-transform: uppercase; letter-spacing: .11em;
+  padding: 4px 7px; border: 1px solid var(--line);
+  color: var(--text-3); white-space: nowrap;
+}
+.chip.merged { background: var(--line-hard); border-color: var(--line-hard); color: var(--face); }
+.chip.epc { border: 0; color: #0b0c0e; }
+
+.sold-n {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px;
+  font-family: var(--data); font-size: 14.5px; font-weight: 500; font-stretch: 80%;
+  font-variant-numeric: tabular-nums; letter-spacing: -.01em;
+}
+/* the rare row where the deed's house number matches the listing's */
+.tag {
+  font-family: var(--sign); font-size: 8.5px; font-weight: 700; font-stretch: 108%;
+  text-transform: uppercase; letter-spacing: .13em;
+  background: var(--line-hard); color: var(--face); padding: 3px 5px;
+}
+.sold-d { margin-top: 4px; font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: .09em; font-weight: 600; }
+.sold-none { font-size: 11.5px; color: var(--text-3); line-height: 1.4; }
+
+.chg { display: grid; place-items: center; padding: 12px; }
+.chgp {
+  display: flex; align-items: center; gap: 5px;
+  border: 1px solid var(--line-hard); background: var(--face-2);
+  padding: 9px 10px; min-width: 76px; justify-content: center;
+  color: var(--signal);
+}
+.chgp .n {
+  font-family: var(--data); font-size: 14px; font-weight: 700; font-stretch: 80%;
+  font-variant-numeric: tabular-nums; letter-spacing: -.02em;
+}
+.chgp svg { width: 9px; height: 9px; fill: currentColor; flex: none; }
+.chgp.dn svg { transform: rotate(180deg); }
+.chgp.none { border-style: dashed; border-color: var(--line); color: var(--text-3); background: none; }
+
+.onward {
+  position: absolute; right: 10px; top: 50%; margin-top: -8px;
+  width: 16px; height: 16px; color: var(--text-3);
+  opacity: 0; transform: translateX(-4px);
+  transition: opacity .16s ease, transform .16s ease;
+}
+.onward svg { width: 16px; height: 16px; }
+
+/* the flap: the board's own motion, once, on arrival */
+@keyframes flap {
+  from { transform: perspective(680px) rotateX(-86deg); opacity: 0; }
+  to   { transform: perspective(680px) rotateX(0deg); opacity: 1; }
+}
+.rows.flapping .brow {
+  transform-origin: top center;
+  animation: flap .44s cubic-bezier(.16, 1, .3, 1) both;
+  animation-delay: calc(var(--i) * 26ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rows.flapping .brow { animation: none; }
+  .lamp.busy { animation: none; }
+}
+
+/* loading + empty */
+.sk { background: var(--face-2); }
+.sk .plate, .sk .bar { background: var(--face-3); }
+.sk .bar { height: 13px; }
+.sk .bar.w1 { width: 62%; } .sk .bar.w2 { width: 88%; margin-top: 9px; } .sk .bar.w3 { width: 45%; }
+.rows.loading { animation: fade 1.15s ease-in-out infinite alternate; }
+@keyframes fade { to { opacity: .48; } }
+@media (prefers-reduced-motion: reduce) { .rows.loading { animation: none; } }
+
+.blank { padding: 56px 24px; text-align: center; }
+.blank h3 { margin: 0 0 10px; font-size: 17px; font-weight: 800; font-stretch: 110%; text-transform: uppercase; letter-spacing: .09em; }
+.blank p { margin: 0 auto; max-width: 52ch; font-size: 14.5px; color: var(--text-2); line-height: 1.6; }
+
+/* the board's next page, set like the sign's own control */
+.more {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; border-bottom: 1px solid var(--line-hard);
+}
+.more button {
+  flex: 1; background: none; border: 0; cursor: pointer;
+  padding: 16px; text-align: left;
+  font-size: 12px; font-weight: 800; font-stretch: 112%;
+  text-transform: uppercase; letter-spacing: .12em;
+  transition: background .14s ease;
+}
+.more button:hover { background: var(--line-hard); color: var(--face); }
+.more .shown {
+  padding: 16px; white-space: nowrap;
+  font-size: 11px; font-weight: 600; font-stretch: 106%;
+  text-transform: uppercase; letter-spacing: .1em; color: var(--text-3);
+}
+@media (max-width: 640px) {
+  .more { flex-direction: column; align-items: stretch; gap: 0; }
+  .more .shown { padding: 0 14px 14px; }
+  .more button { padding: 14px; }
+}
+
+.board-foot {
+  display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: space-between;
+  padding: 14px 16px; font-size: 12px; color: var(--text-3);
+  border-bottom: 1px solid var(--line);
+}
+
+/* ── Onward travel ─────────────────────────────────────────── */
+.onwardsec { padding: clamp(56px, 7vw, 96px) 0 0; }
+.bandhead {
+  background: var(--band-bg); color: var(--band-fg);
+  padding: 15px 16px; font-size: clamp(13px, 1.5vw, 16px);
+  font-weight: 800; font-stretch: 114%; text-transform: uppercase; letter-spacing: .12em;
+}
+.onwardsec .intro {
+  padding: 22px 16px 30px; max-width: 66ch;
+  font-size: 15.5px; line-height: 1.62; color: var(--text-2);
+}
+.onwardsec .intro b { color: var(--text); font-weight: 700; }
+.panels { display: grid; grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line-hard); }
+.panel { border-right: 1px solid var(--line); padding: 0 0 22px; min-width: 0; }
+.panel:last-child { border-right: 0; }
+.panel h3 {
+  margin: 0; padding: 13px 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: 11px; font-weight: 700; font-stretch: 110%;
+  text-transform: uppercase; letter-spacing: .13em; color: var(--text-3);
+}
+.panel p { margin: 16px 16px 14px; font-size: 14px; line-height: 1.55; color: var(--text-2); }
+pre.code {
+  margin: 0 16px; padding: 13px 14px; overflow-x: auto;
+  background: var(--face-2); border: 1px solid var(--line);
+  font-family: var(--data); font-size: 11.5px; font-stretch: 78%; line-height: 1.7;
+  color: var(--text); white-space: pre;
+}
+pre.code .cmt { color: var(--text-3); }
+code { font-family: var(--data); font-size: .86em; font-stretch: 78%; }
+ul.asks { margin: 16px 16px 0; padding: 0; list-style: none; }
+ul.asks li { font-size: 13.5px; line-height: 1.5; color: var(--text-2); padding: 9px 0; border-top: 1px solid var(--line); }
+ul.asks li:first-child { border-top: 0; padding-top: 0; }
+ul.asks li em { font-style: italic; color: var(--text); }
+.tools { margin: 14px 16px 0; font-family: var(--data); font-size: 10.5px; font-stretch: 78%; line-height: 1.9; color: var(--text-3); }
+
+/* ── The closing sign ──────────────────────────────────────── */
+footer.close {
+  margin-top: clamp(56px, 7vw, 96px);
+  background: var(--band-bg); color: var(--band-fg-2);
+  padding: 38px 0 42px; font-size: 12.5px; line-height: 1.7;
+}
+footer.close .wrap { display: grid; gap: 22px; grid-template-columns: 1.5fr 1fr; align-items: start; }
+footer.close b { color: var(--band-fg); font-weight: 700; }
+footer.close .fnm { font-size: 15px; font-weight: 800; font-stretch: 118%; text-transform: uppercase; letter-spacing: .13em; color: var(--band-fg); margin-bottom: 10px; }
+
+/* ── The private board ─────────────────────────────────────── */
+.lock { position: fixed; inset: 0; z-index: 90; background: var(--face); display: grid; place-items: center; padding: 24px; }
+.lock .box { width: min(420px, 100%); border: 2px solid var(--line-hard); }
+.lock h2 { margin: 0; padding: 15px 18px; background: var(--band-bg); color: var(--band-fg);
+  font-size: 13px; font-weight: 800; font-stretch: 114%; text-transform: uppercase; letter-spacing: .13em; }
+.lock p { margin: 0; padding: 18px 18px 16px; font-size: 14px; color: var(--text-2); line-height: 1.55; }
+.lock input { width: calc(100% - 36px); margin: 0 18px; padding: 13px 14px; border: 1px solid var(--line-hard); background: var(--face); font-size: 15px; }
+.lock button { width: calc(100% - 36px); margin: 12px 18px 18px; padding: 14px; border: 0; cursor: pointer;
+  background: var(--line-hard); color: var(--face);
+  font-size: 12px; font-weight: 800; font-stretch: 112%; text-transform: uppercase; letter-spacing: .12em; }
+.lock button:hover { background: var(--signal); }
+.lock .err { padding: 0 18px 16px; color: var(--signal); font-size: 13px; min-height: 0; }
+
+/* ── Below 1000px ──────────────────────────────────────────── */
+@media (max-width: 1000px) {
+  .crow { grid-template-columns: 1fr 1fr; }
+  .fld { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); min-height: 68px; }
+  .fld:nth-child(1) { grid-column: 1 / -1; border-right: 0; }
+  .fld:nth-child(2) { border-right: 1px solid var(--line); }
+  .fld:nth-child(3) { border-right: 0; }
+  .fld:nth-child(4) { grid-column: 1 / -1; border-right: 0; }
+  .go { grid-column: 1 / -1; min-height: 62px; }
+  .panels { grid-template-columns: 1fr; }
+  .panel { border-right: 0; border-bottom: 1px solid var(--line); }
+  .panel:last-child { border-bottom: 0; }
+  footer.close .wrap { grid-template-columns: 1fr; }
+}
+
+/* ── Tablet: the board keeps five columns, proportioned down ── */
+@media (min-width: 861px) and (max-width: 1080px) {
+  .cols, .brow { grid-template-columns: 156px 138px minmax(0,1fr) 140px 92px; }
+  .plate { min-height: 118px; }
+  .addr { font-size: 13px; }
+}
+
+/* ── Below 860px: the board folds ──────────────────────────── */
+@media (max-width: 640px) {
+  .jump { display: none; }
+  .brand .nm { font-size: 14px; letter-spacing: .11em; }
+  .pill { font-size: 9.5px; letter-spacing: .1em; padding: 6px 8px; }
+}
+
+@media (max-width: 860px) {
+  :root { --pad: 16px; }
+  .cols { display: none; }
+  .brow {
+    grid-template-columns: 108px minmax(0,1fr) auto;
+    grid-template-areas:
+      "plate ask  chg"
+      "plate home home"
+      "sold  sold sold";
+    align-items: start;
   }
-  .hero h1 .u { color: var(--signal); }
-  .hero .lede { max-width: 60ch; color: var(--ink-soft); font-size: clamp(16px, 1.6vw, 19px); margin: 0; }
-  .hero .lede b { color: var(--ink); font-weight: 600; }
-
-  .console {
-    margin-top: 34px; background: var(--surface); border: 1px solid var(--line-strong);
-    border-radius: 8px; box-shadow: 0 1px 0 var(--line); /* crisp edge, no diffuse shadow */
+  .plate { grid-area: plate; min-height: 100%; }
+  .ask   { grid-area: ask; padding: 13px 14px 0; }
+  .home  { grid-area: home; padding: 8px 14px 14px; }
+  .chg   { grid-area: chg; padding: 13px 14px 0; place-items: start end; }
+  .sold  { grid-area: sold; padding: 11px 14px; border-top: 1px solid var(--line);
+           display: flex; align-items: baseline; gap: 10px; }
+  .sold-d { margin-top: 0; }
+  .sold::before {
+    content: "Nearby sale"; font-size: 9.5px; font-weight: 700; font-stretch: 108%;
+    text-transform: uppercase; letter-spacing: .14em; color: var(--text-3); flex: none;
   }
-  .console .row { display: grid; grid-template-columns: 2.2fr 1fr 1fr 1.2fr auto; gap: 0; }
-  .field { padding: 8px 16px; border-right: 1px solid var(--line); position: relative; }
-  .field:last-of-type { border-right: 0; }
-  .field label { display: block; font-size: 10.5px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--graphite); margin-bottom: 3px; }
-  .field input, .field select {
-    width: 100%; border: 0; background: transparent; color: var(--ink);
-    font: inherit; font-size: 16px; padding: 8px 0; outline: none; /* ≥40px tap target */
-  }
-  .field input::placeholder { color: color-mix(in srgb, var(--graphite) 75%, transparent); }
-  .seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--r); overflow: hidden; }
-  .seg button { font: inherit; font-size: 14px; padding: 9px 14px; background: transparent; color: var(--graphite); border: 0; cursor: pointer; }
-  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-  .go {
-    display: flex; align-items: stretch;
-  }
-  .go button {
-    font-family: var(--font-body); font-weight: 600; font-size: 15px;
-    background: var(--signal); color: #fff; border: 0; padding: 0 26px; cursor: pointer;
-    border-radius: 0 8px 8px 0; letter-spacing: 0.01em; white-space: nowrap;
-  }
-  .go button:hover { background: color-mix(in srgb, var(--signal) 88%, #000); }
-  .go button:disabled { opacity: 0.55; cursor: progress; }
-
-  .console-foot {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
-    padding: 11px 16px; border-top: 1px solid var(--line); color: var(--graphite); font-size: 12.5px;
-  }
-  .console-foot .chip { display: inline-flex; align-items: center; gap: 6px; }
-  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); }
-  .dot.live { background: var(--signal); box-shadow: 0 0 0 3px color-mix(in srgb, var(--signal) 22%, transparent); }
-  .dot.work { background: var(--flag); animation: pulse 1s infinite; }
-  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
-
-  /* ── Results ─────────────────────────────────────────── */
-  .results { padding: 30px 0 70px; }
-  .results-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
-  .results-head h2 { font-family: var(--font-display); font-weight: 600; font-size: 19px; letter-spacing: -0.02em; margin: 0; }
-  .results-head .count { color: var(--graphite); font-size: 13.5px; }
-  .results-head .count b { color: var(--signal); font-family: var(--font-mono); }
-
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
-
-  .card {
-    background: var(--surface); border: 1px solid var(--line-strong); border-radius: 7px;
-    overflow: hidden; display: flex; flex-direction: column;
-    transition: border-color .15s, transform .15s;
-  }
-  .card:hover { border-color: var(--signal); transform: translateY(-2px); }
-  .card .photo { position: relative; aspect-ratio: 16 / 10; background: var(--surface-2); overflow: hidden; }
-  .card .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .card .photo .noimg { position: absolute; inset: 0; display: grid; place-items: center; color: var(--graphite); font-size: 12px; letter-spacing: 0.1em; }
-  .stamps { position: absolute; top: 10px; left: 10px; display: flex; gap: 5px; }
-  .stamp {
-    font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; letter-spacing: 0.04em;
-    padding: 3px 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 82%, transparent);
-    color: var(--paper); backdrop-filter: blur(2px); border: 1px solid color-mix(in srgb, #fff 12%, transparent);
-  }
-  .multi {
-    position: absolute; top: 10px; right: 10px;
-    font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.05em;
-    background: var(--signal); color: #fff; padding: 3px 7px; border-radius: 3px; font-weight: 600;
-  }
-
-  .card .body { padding: 14px 15px 15px; display: flex; flex-direction: column; gap: 11px; flex: 1; }
-  .price-line { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-  .price { font-family: var(--font-mono); font-weight: 600; font-size: 25px; letter-spacing: -0.02em; color: var(--ink); }
-  .price .per { font-size: 12px; color: var(--graphite); font-weight: 400; }
-  .spec { font-size: 12.5px; color: var(--graphite); font-family: var(--font-mono); white-space: nowrap; }
-  .addr { font-size: 14px; color: var(--ink-soft); line-height: 1.35; }
-
-  /* Truth strip — the signature element */
-  .truth {
-    display: grid; grid-template-columns: 1fr 1fr auto; gap: 1px;
-    background: var(--line); border: 1px solid var(--line); border-radius: 5px; overflow: hidden;
-    margin-top: auto;
-  }
-  .truth .cell { background: var(--surface-2); padding: 8px 10px; }
-  .truth .k { font-size: 9.5px; letter-spacing: 0.11em; text-transform: uppercase; color: var(--graphite); }
-  .truth .v { font-family: var(--font-mono); font-size: 13.5px; color: var(--ink); margin-top: 2px; font-weight: 500; }
-  .truth .v.muted { color: var(--graphite); }
-  .truth .v .delta { font-size: 11px; }
-  .delta.up { color: var(--signal); } .delta.down { color: var(--flag); }
-  .truth .epc-cell { display: grid; place-items: center; padding: 6px 8px; }
-
-  /* EPC band chip */
-  .epc { display: flex; align-items: center; gap: 2px; }
-  .epc .band {
-    width: 15px; height: 18px; border-radius: 2px; display: grid; place-items: center;
-    font-family: var(--font-mono); font-size: 9px; font-weight: 700; color: #06231b; opacity: 0.32;
-  }
-  .epc .band.on { opacity: 1; outline: 1.5px solid var(--ink); outline-offset: 1px; transform: scale(1.12); }
-
-  .card .foot { display: flex; align-items: center; justify-content: space-between; padding: 10px 15px; border-top: 1px solid var(--line); }
-  .card .foot .sources { display: flex; gap: 8px; font-size: 11.5px; color: var(--graphite); }
-  /* Negative margin keeps the visual position while enlarging the tap area to ~40px. */
-  .card .foot a.open { font-size: 13px; color: var(--signal); text-decoration: none; font-weight: 600; padding: 10px 4px; margin: -10px -4px; }
-  .card .foot a.open:hover { text-decoration: underline; }
-
-  /* ── skeleton / empty ── */
-  .skeleton .card { pointer-events: none; }
-  .sk { background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface) 37%, var(--surface-2) 63%); background-size: 400% 100%; animation: sh 1.3s infinite; border-radius: 4px; }
-  @keyframes sh { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
-  .empty { grid-column: 1 / -1; text-align: center; padding: 60px 20px; color: var(--graphite); max-width: 50ch; margin: 0 auto; }
-  .empty h3 { font-family: var(--font-display); color: var(--ink); font-weight: 600; margin: 0 0 6px; font-size: 20px; }
-
-  /* ── Connect section ── */
-  .connect { border-top: 1px solid var(--line); background: var(--surface); }
-  .connect .wrap { padding: 56px 24px; }
-  .connect h2 { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.03em; font-size: clamp(26px, 3.4vw, 38px); margin: 0 0 8px; }
-  .connect p.sub { color: var(--ink-soft); max-width: 62ch; margin: 0 0 26px; }
-  .conn-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-  .conn-card { border: 1px solid var(--line-strong); border-radius: 7px; padding: 18px; background: var(--paper); }
-  .conn-card h3 { margin: 0 0 4px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
-  .conn-card .n { font-family: var(--font-mono); color: var(--signal); font-size: 13px; }
-  .conn-card p { color: var(--graphite); font-size: 13.5px; margin: 0 0 12px; }
-  pre.code {
-    background: var(--ink); color: #dfeee8; border-radius: 5px; padding: 13px 14px; margin: 0;
-    font-family: var(--font-mono); font-size: 12px; line-height: 1.55; overflow-x: auto; white-space: pre;
-  }
-  pre.code .cmt { color: #6f8a80; }
-  .copy { margin-top: 8px; }
-
-  /* ── footer ── */
-  footer.foot { border-top: 1px solid var(--line); color: var(--graphite); font-size: 12.5px; }
-  footer.foot .wrap { padding: 24px; display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
-  footer.foot b { color: var(--ink-soft); font-weight: 600; }
-
-  /* ── lock overlay ── */
-  .lock { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: color-mix(in srgb, var(--paper) 94%, transparent); backdrop-filter: blur(6px); }
-  /* Floating modal: commit to elevation (soft shadow), no competing border. */
-  .lock .box { width: min(400px, 92vw); background: var(--surface); border: 0; border-radius: 9px; padding: 26px; box-shadow: 0 30px 80px -40px rgb(var(--shadow) / 0.6); }
-  .lock h2 { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.02em; margin: 0 0 4px; font-size: 22px; }
-  .lock p { color: var(--graphite); font-size: 13.5px; margin: 0 0 16px; }
-  .lock input { width: 100%; padding: 11px 12px; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--paper); color: var(--ink); font: inherit; }
-  .lock button { width: 100%; margin-top: 10px; padding: 11px; background: var(--signal); color: #fff; border: 0; border-radius: var(--r); font: inherit; font-weight: 600; cursor: pointer; }
-  .lock .err { color: var(--flag); font-size: 12.5px; margin-top: 8px; min-height: 16px; }
-  .banner { background: var(--flag); color: #fff; text-align: center; font-size: 12.5px; padding: 6px; letter-spacing: 0.02em; }
-  .banner b { font-weight: 700; }
-  .hidden { display: none !important; }
-
-  @media (max-width: 760px) {
-    .console .row { grid-template-columns: 1fr 1fr; }
-    .field:nth-child(1) { grid-column: 1 / -1; }
-    .go { grid-column: 1 / -1; } .go button { border-radius: 0 0 8px 8px; width: 100%; padding: 14px; }
-    .field { border-right: 0; border-bottom: 1px solid var(--line); }
-  }
-  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  .onward { display: none; }
+  .dest { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .dest .tally { text-align: left; }
+  h1 { max-width: none; }
+}
 </style>
 </head>
 <body>
-  <div id="preview-banner" class="banner hidden">
-    <b>Preview mode.</b> These are sample results. Connect the hosted server for live search.
-  </div>
+<!--
+  DIRECTION CONTRACT — seed b3f93992
+  THESIS: The asking price is the timetable; the Land Registry is the board. Refuses the
+    photo-card grid every property site ships.
+  OWN-WORLD: White vitreous enamel, full-width black locator bands, 1px hairline rules,
+    expanded Archivo caps, Martian Mono figures, one signal red for the change since last sale.
+  STORY: A house hunter sees three portals collapse into one row per home, reads what the
+    same postcode last sold for, and searches again, or connects it to Claude.
+  FIRST VIEWPORT: Black platform sign; three-line caps thesis with the last line on an inline
+    black plate; a bordered destination console; the primary action is a solid black SEARCH block.
+  FORM: The Departure Board — candidate 7 of 7 grounded directions, assigned by the roll.
+  FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review,
+    the verdict, and DESIGN.md.
+-->
+<a class="skip" href="#board">Skip to the board</a>
 
-  <header class="top">
+<header class="sign">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="One Roof, home">
+      <svg viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7">
+        <rect x="1.4" y="2.6" width="15.2" height="12.8" /><path d="M1.4 9h15.2" />
+      </svg>
+      <span class="nm">One Roof</span>
+    </a>
+    <div class="sign-act">
+      <span class="pill"><span class="lamp" id="lamp"></span><span id="lampText">Starting</span></span>
+      <button class="jump" id="connectBtn">Connect</button>
+      <button class="tbtn" id="themeBtn" aria-label="Switch to the night board" aria-pressed="false">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M8 1.8a6.2 6.2 0 0 0 0 12.4z" fill="currentColor"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="notice hidden" id="notice">
+  <div class="wrap">
+    <span class="lamp"></span>
+    <span><b>Preview board.</b> These are real rows from the cached snapshot, not a live search. Connect the hosted server to call the portals.</span>
+  </div>
+</div>
+
+<main>
+  <section class="head">
     <div class="wrap">
-      <a class="brand" href="/">
-        <span class="mark">ONE<b>ROOF</b></span>
-        <span class="tag">UK property, unified</span>
-      </a>
-      <div class="top-actions">
-        <button class="ghost" id="connectBtn">Connect to Claude</button>
-        <button class="ghost" id="themeBtn" aria-label="Toggle theme">◐</button>
+      <h1>The asking price is the timetable.<br><span class="plate-word">This is the board.</span></h1>
+      <p class="lede">
+        Rightmove, Zoopla and OnTheMarket, searched at once. A flat listed on all three
+        appears here <b>once</b>, not three times. And each row carries the
+        <b>last sale recorded in that postcode</b>, straight from HM Land Registry, so you
+        can see what the street actually fetched before you read the asking price.
+      </p>
+
+      <form class="console" id="console">
+        <div class="crow">
+          <div class="fld">
+            <label for="loc">Where</label>
+            <input id="loc" name="loc" placeholder="Leeds, Clapham, SW11…" autocomplete="off" value="Leeds" />
+          </div>
+          <div class="fld">
+            <span class="lbl" id="ttLabel">Buy or rent</span>
+            <div class="seg" id="tt" role="group" aria-labelledby="ttLabel">
+              <button type="button" data-tt="sale" aria-pressed="true">Buy</button>
+              <button type="button" data-tt="rent" aria-pressed="false">Rent</button>
+            </div>
+          </div>
+          <div class="fld">
+            <label for="beds">Min beds</label>
+            <input id="beds" name="beds" inputmode="numeric" placeholder="Any" value="2" />
+          </div>
+          <div class="fld">
+            <label for="max">Max price £</label>
+            <input id="max" name="max" inputmode="numeric" placeholder="No max" value="" />
+          </div>
+          <button class="go" type="submit" id="goBtn">Search all portals</button>
+        </div>
+        <div class="cfoot">
+          <span id="coverage">The board holds London, Leeds and Manchester from a cached snapshot. Anywhere else is called live from the portals.</span>
+          <span>A nearby sale is the latest Land Registry record in the same postcode, not always this exact home.</span>
+          <span>EPC band and £/sqft appear once an MHCLG key is set on the server.</span>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="board" id="board">
+    <div class="wrap">
+      <div class="dest">
+        <span class="to" id="destTo">Leeds · Buy · 2+ beds</span>
+        <span class="tally" id="destTally"></span>
+      </div>
+      <div class="cols" aria-hidden="true">
+        <span>Photo</span><span>Asking</span><span>Home</span><span>Last sale nearby</span><span>Vs nearby</span>
+      </div>
+      <div class="rows" id="rows"></div>
+      <div class="more hidden" id="moreBar">
+        <button type="button" id="moreBtn">Show more</button>
+        <span class="shown" id="shownNote"></span>
+      </div>
+      <div class="board-foot">
+        <span id="boardNote">Nearby sale prices from HM Land Registry Price Paid. Portal listings for personal use.</span>
+        <span>One home, one row. Merged across portals on location, beds, price and address.</span>
       </div>
     </div>
-  </header>
+  </section>
 
-  <main>
-    <section class="hero">
-      <div class="wrap">
-        <h1>Every portal.<br>One search.<br><span class="u">The whole truth.</span></h1>
-        <p class="lede">
-          Search Rightmove, Zoopla and OnTheMarket at once. The same flat listed on all three shows
-          up <b>once</b>, not three times. Then every home gets checked against
-          <b>HM Land Registry, EPC and crime data</b>: what it last sold for, its real £/sqft, its
-          energy rating. The numbers the portals leave off the asking price.
-        </p>
-
-        <form class="console" id="console">
-          <div class="row">
-            <div class="field">
-              <label for="loc">Where</label>
-              <input id="loc" name="loc" placeholder="Leeds, Clapham, SW11…" autocomplete="off" value="Leeds" />
-            </div>
-            <div class="field">
-              <label>Buy / rent</label>
-              <div class="seg" id="tt">
-                <button type="button" data-tt="sale" aria-pressed="true">Buy</button>
-                <button type="button" data-tt="rent" aria-pressed="false">Rent</button>
-              </div>
-            </div>
-            <div class="field">
-              <label for="beds">Min beds</label>
-              <input id="beds" name="beds" inputmode="numeric" placeholder="Any" value="2" />
-            </div>
-            <div class="field">
-              <label for="max">Max price £</label>
-              <input id="max" name="max" inputmode="numeric" placeholder="No max" value="" />
-            </div>
-            <div class="field go">
-              <button type="submit" id="goBtn">Search everywhere</button>
-            </div>
-          </div>
-          <div class="console-foot">
-            <span class="chip" id="statusChip"><span class="dot" id="statusDot"></span><span id="statusText">Ready</span></span>
-            <span class="chip">Sources: <span class="mono">Rightmove · Zoopla · OnTheMarket · Land Registry · EPC · police.uk</span></span>
-          </div>
-        </form>
-      </div>
-    </section>
-
-    <section class="results">
-      <div class="wrap">
-        <div class="results-head">
-          <h2 id="resultsTitle">Sample results in Leeds</h2>
-          <div class="count" id="resultsCount"></div>
-        </div>
-        <div class="grid" id="grid"></div>
-      </div>
-    </section>
-
-    <section class="connect" id="connectSection">
-      <div class="wrap">
-        <h2>Use it inside Claude</h2>
-        <p class="sub">
-          One Roof is an MCP server. Add it once, then ask Claude or ChatGPT in plain English:
-          <em>“2-bed flats in Leeds under £270k, good EPC, what did they last sell for?”</em>
-          Same data you see here.
-        </p>
-        <div class="conn-grid">
-          <div class="conn-card">
-            <h3><span class="n">01</span> Claude Desktop &amp; Code</h3>
-            <p>Runs on your own machine. No hosting needed, all portals. Add it to your MCP config and restart Claude.</p>
+  <section class="onwardsec" id="connectSection">
+    <div class="wrap">
+      <h2 class="bandhead">Onward travel</h2>
+      <p class="intro">
+        One Roof is also an <b>MCP server</b>. Add it once and you can ask Claude or ChatGPT
+        in plain English, like <em>“2-bed flats in Leeds under £270k, what did they last sell
+        for?”</em>, and get the same board back as an answer. You never have to know what
+        MCP stands for to use the page above.
+      </p>
+      <div class="panels">
+        <div class="panel">
+          <h3>On your own machine</h3>
+          <p>Claude Desktop or Claude Code. Runs locally, reaches every portal, needs no hosting. Paste this in and restart Claude.</p>
 <pre class="code"><span class="cmt">// claude_desktop_config.json</span>
 {
   "mcpServers": {
@@ -345,211 +651,347 @@
     }
   }
 }</pre>
-          </div>
-          <div class="conn-card">
-            <h3><span class="n">02</span> Claude.ai &amp; ChatGPT</h3>
-            <p>Settings → Connectors → Add custom connector. Paste this hosted URL and your access token.</p>
-<pre class="code"><span class="cmt"># Custom connector URL</span>
+        </div>
+        <div class="panel">
+          <h3>Claude and ChatGPT on the web</h3>
+          <p>Settings → Connectors → Add custom connector. Paste the hosted URL and your access token.</p>
+<pre class="code" id="hostedCode"><span class="cmt"># Connector URL</span>
 https://YOUR-HOST/mcp
 
 <span class="cmt"># Header</span>
 Authorization: Bearer YOUR_TOKEN</pre>
-          </div>
-          <div class="conn-card">
-            <h3><span class="n">03</span> Ask in plain English</h3>
-            <p>Ten tools appear. Search, compare, and pull full property intelligence for any UK address.</p>
-<pre class="code">search_listings
-get_property_intelligence
-find_comparables · market_stats
-compare_listings · commute_search
-<span class="cmt"># …and 4 more</span></pre>
-          </div>
+          <p id="hostedNote">Replace <code>YOUR-HOST</code> with wherever you deployed it.</p>
+        </div>
+        <div class="panel">
+          <h3>What you can then ask</h3>
+          <ul class="asks">
+            <li><em>“Which of these are asking less than the last sale in their postcode?”</em></li>
+            <li><em>“Compare the two Headingley flats on price per square foot.”</em></li>
+            <li><em>“What's actually sold on this street in the last three years?”</em></li>
+            <li><em>“Anything within 40 minutes of King's Cross under £400k?”</em></li>
+          </ul>
+          <div class="tools">search_listings<br>get_property_intelligence<br>find_comparables · market_stats<br>compare_listings · commute_search<br><span class="cmt">…and four more</span></div>
         </div>
       </div>
-    </section>
-  </main>
-
-  <footer class="foot">
-    <div class="wrap">
-      <span>Open data: <b>HM Land Registry</b> · <b>EPC (MHCLG)</b> · <b>police.uk</b> · <b>Environment Agency</b> · <b>postcodes.io</b>, under the Open Government Licence.</span>
-      <span>Portal listings for personal use. <b>One Roof</b> · private build.</span>
     </div>
-  </footer>
+  </section>
+</main>
 
-  <div class="lock hidden" id="lock">
-    <div class="box">
-      <h2>One Roof</h2>
-      <p>This is a private deployment. Enter your access token to continue.</p>
-      <input id="tokenInput" type="password" placeholder="Access token" autocomplete="current-password" />
-      <button id="tokenBtn">Unlock</button>
-      <div class="err" id="lockErr"></div>
+<footer class="close">
+  <div class="wrap">
+    <div>
+      <div class="fnm">One Roof</div>
+      Open data from <b>HM Land Registry</b>, <b>EPC (MHCLG)</b>, <b>police.uk</b>,
+      <b>Environment Agency</b> and <b>postcodes.io</b>, used under the Open Government Licence.
+      A nearby sale is the most recent Land Registry record in the same postcode as the
+      listing, which is not always the listed home itself. Land Registry data can lag a
+      completion by weeks.
+    </div>
+    <div>
+      Portal listings are shown for personal use and link back to the source.<br>
+      A private build, MIT licensed. Not affiliated with Rightmove, Zoopla or OnTheMarket.
     </div>
   </div>
+</footer>
+
+<div class="lock hidden" id="lock">
+  <div class="box">
+    <h2>Private board</h2>
+    <p>This deployment is locked to access tokens. Enter yours to call the portals.</p>
+    <input id="tokenInput" type="password" placeholder="Access token" autocomplete="current-password" />
+    <button id="tokenBtn">Unlock the board</button>
+    <div class="err" id="lockErr"></div>
+  </div>
+</div>
 
 <script>
 (function () {
   "use strict";
-  var EPC_ORDER = ["A","B","C","D","E","F","G"];
-  var EPC_COLORS = {A:"--epc-a",B:"--epc-b",C:"--epc-c",D:"--epc-d",E:"--epc-e",F:"--epc-f",G:"--epc-g"};
-  var state = { token: localStorage.getItem("or_token") || "", tt: "sale", live: false };
 
-  // ── Sample data: realistic, and deliberately shows the cross-portal dedup. ──
+  var EPC_COLORS = { A:"--epc-a", B:"--epc-b", C:"--epc-c", D:"--epc-d", E:"--epc-e", F:"--epc-f", G:"--epc-g" };
+  var STAMP = { rightmove:"RM", zoopla:"ZPL", onthemarket:"OTM", openrent:"OR", spareroom:"SR" };
+  var MONTH = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+  var state = { token: localStorage.getItem("or_token") || "", tt: "sale", live: false, isPublic: false,
+                lastQuery: null, all: [], shown: 0, total: 0 };
+  var PAGE = 50;
+
+  /* Sample rows: real records from the cached snapshot (Leeds), including two
+     the dedup merged across Rightmove and OnTheMarket and one with no Land
+     Registry sale in its postcode. Nothing here is invented. The sale attached
+     to each row is the latest one recorded in the same postcode, which is what
+     the board claims it is. */
   var SAMPLE = [
-    { price: 250000, bedrooms: 2, bathrooms: 1, kind: "bungalow", address: "Montague Crescent, Garforth, Leeds LS25",
-      seenOn: [{portal:"rightmove"},{portal:"onthemarket"}], pricePerSqft: 312, floorAreaSqm: 74, epcRating: "C",
-      lastSold: { price: 182000, date: "2018-05-11" }, image: "" },
-    { price: 265000, bedrooms: 2, bathrooms: 2, kind: "flat", address: "The Ironworks, Kirkstall Road, Leeds LS3",
-      seenOn: [{portal:"rightmove"},{portal:"zoopla"}], pricePerSqft: 358, floorAreaSqm: 68, epcRating: "B",
-      lastSold: { price: 214000, date: "2020-10-06" }, image: "" },
-    { price: 270000, bedrooms: 2, bathrooms: 1, kind: "terraced", address: "Cardigan Road, Headingley, Leeds LS6",
-      seenOn: [{portal:"onthemarket"}], pricePerSqft: 287, floorAreaSqm: 87, epcRating: "D",
-      lastSold: { price: 246000, date: "2021-07-02" }, image: "" },
-    { price: 259950, bedrooms: 3, bathrooms: 1, kind: "semi-detached", address: "Rockwood Crescent, Calverley, Pudsey LS28",
-      seenOn: [{portal:"rightmove"},{portal:"zoopla"},{portal:"onthemarket"}], pricePerSqft: 241, floorAreaSqm: 100, epcRating: "C",
-      lastSold: { price: 165000, date: "2016-03-31" }, image: "" },
-    { price: 240000, bedrooms: 2, bathrooms: 1, kind: "terraced", address: "Low Lane, Horsforth, Leeds LS18",
-      seenOn: [{portal:"rightmove"}], pricePerSqft: 276, floorAreaSqm: 81, epcRating: "E",
-      lastSold: null, image: "" },
-    { price: 274995, bedrooms: 2, bathrooms: 2, kind: "flat", address: "Concord Street, Leeds LS2",
-      seenOn: [{portal:"zoopla"},{portal:"onthemarket"}], pricePerSqft: 401, floorAreaSqm: 64, epcRating: "B",
-      lastSold: { price: 268000, date: "2022-01-19" }, image: "" }
+    { price:102000, bedrooms:2, bathrooms:1, kind:"flat", address:"Cross Green Lane, Leeds, LS9",
+      url:"https://www.rightmove.co.uk/properties/87287025",
+      image:"https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/45cf323fd/87287025/45cf323fdced7cf9a5ed0912381e0906_max_476x317.jpeg",
+      seenOn:[{portal:"rightmove"},{portal:"onthemarket"}], lastSale:{price:64000,date:"2025-12-12",postcode:"LS9 8NQ",match:"same-postcode"} },
+    { price:104000, bedrooms:2, bathrooms:1, kind:"flat", address:"Wheaton Avenue, Leeds, LS15",
+      url:"https://www.rightmove.co.uk/properties/89313567",
+      image:"https://media.rightmove.co.uk:443/dir/crop/10:9-16:9/property-photo/ceb9de917/89313567/ceb9de91776c783df876faebed95d4dc_max_476x317.jpeg",
+      seenOn:[{portal:"rightmove"},{portal:"onthemarket"}], lastSale:{price:86750,date:"2023-11-08",postcode:"LS15 7SS",match:"same-postcode"} },
+    { price:120000, bedrooms:2, bathrooms:2, kind:"flat", address:"Cross Green Lane, Leeds LS9",
+      url:"https://www.onthemarket.com/details/19917619/",
+      image:"https://media.onthemarket.com/properties/19917619/1628947807/image-0-480x320.jpg",
+      seenOn:[{portal:"onthemarket"}], lastSale:{price:111000,date:"2025-03-20",postcode:"LS9 8FG",match:"same-postcode"} },
+    { price:125000, bedrooms:2, bathrooms:1, kind:"flat", address:"Sandbed Lawns, Leeds, West Yorkshire",
+      url:"https://www.onthemarket.com/details/20095468/",
+      image:"https://media.onthemarket.com/properties/20095468/1635460294/image-0-480x320.jpg",
+      seenOn:[{portal:"onthemarket"}], lastSale:{price:120000,date:"2026-01-19",postcode:"LS15 8LQ",match:"same-postcode"} },
+    { price:130000, bedrooms:2, bathrooms:2, kind:"terraced", address:"Woodbridge Vale, Leeds LS6",
+      url:"https://www.onthemarket.com/details/19985948/",
+      image:"https://media.onthemarket.com/properties/19985948/1631420328/image-0-480x320.jpg",
+      seenOn:[{portal:"onthemarket"}], lastSale:{price:127500,date:"2025-11-07",postcode:"LS6 3LT",match:"same-postcode"} },
+    { price:140000, bedrooms:2, bathrooms:1, kind:"flat", address:"Dawsons Square, Pudsey, West Yorkshire, LS28",
+      url:"https://www.onthemarket.com/details/19949769/",
+      image:"https://media.onthemarket.com/properties/19949769/1629914726/image-0-480x320.jpg",
+      seenOn:[{portal:"onthemarket"}], lastSale:{price:75000,date:"2026-04-22",postcode:"LS28 5FY",match:"same-postcode"} },
+    { price:375000, bedrooms:3, bathrooms:1, kind:"bungalow", address:"Templegate Avenue, Leeds",
+      url:"https://www.onthemarket.com/details/20099333/",
+      image:"https://media.onthemarket.com/properties/20099333/1635818314/image-0-480x320.jpg",
+      seenOn:[{portal:"onthemarket"}], lastSale:null }
   ];
 
   var $ = function (id) { return document.getElementById(id); };
-  function relativeTime(iso) {
-    var then = Date.parse(iso); if (isNaN(then)) return "recently";
+  var esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;" }[c];
+    });
+  };
+  var gbp = function (n) { return n || n === 0 ? "£" + Math.round(n).toLocaleString("en-GB") : "—"; };
+
+  function soldWhen(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    return MONTH[d.getMonth()] + " " + d.getFullYear();
+  }
+  function ago(iso) {
+    var then = Date.parse(iso); if (isNaN(then)) return "";
     var mins = Math.round((Date.now() - then) / 60000);
     if (mins < 60) return mins <= 1 ? "just now" : mins + " min ago";
-    var hrs = Math.round(mins / 60); if (hrs < 24) return hrs + "h ago";
-    return Math.round(hrs / 24) + "d ago";
+    var hrs = Math.round(mins / 60);
+    return hrs < 24 ? hrs + "h ago" : Math.round(hrs / 24) + "d ago";
   }
-  var fmtGBP = function (n) { return n || n === 0 ? "£" + Math.round(n).toLocaleString("en-GB") : "—"; };
-  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); };
+  function titleCase(s) { return String(s || "").charAt(0).toUpperCase() + String(s || "").slice(1); }
 
-  function portalStamp(p) {
-    var m = { rightmove: "RM", zoopla: "Z", onthemarket: "OTM" };
-    return m[p] || p.slice(0, 2).toUpperCase();
-  }
+  var ARROW = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .8 9.2 8.6H.8z"/></svg>';
+  var ONWARD = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2.5 8h10M9 4.5 12.5 8 9 11.5"/></svg>';
 
-  function epcChip(rating) {
-    if (!rating) return '<span class="v muted">—</span>';
-    var r = String(rating).toUpperCase().charAt(0);
-    var html = '<div class="epc" title="EPC ' + esc(r) + '">';
-    EPC_ORDER.forEach(function (b) {
-      var on = b === r ? " on" : "";
-      html += '<span class="band' + on + '" style="background:var(' + EPC_COLORS[b] + ')">' + (b === r ? b : "") + "</span>";
-    });
-    return html + "</div>";
-  }
-
-  function deltaBadge(now, then) {
-    if (!then || !then.price) return "";
-    var pct = Math.round(((now - then.price) / then.price) * 100);
-    var cls = pct >= 0 ? "up" : "down";
-    var sign = pct >= 0 ? "+" : "";
-    return '<span class="delta ' + cls + '">' + sign + pct + "%</span>";
+  function changePlate(now, sale) {
+    if (!sale || !sale.price) {
+      return '<span class="chgp none"><span class="n">—</span></span>';
+    }
+    var pct = Math.round(((now - sale.price) / sale.price) * 100);
+    var dn = pct < 0;
+    var thisHome = sale.match === "this-address";
+    var label = (dn ? "down " : "up ") + Math.abs(pct) + "% on " +
+      (thisHome ? "what this home last sold for" : "the last recorded sale in this postcode");
+    return '<span class="chgp' + (dn ? " dn" : "") + '" title="' + label + '" aria-label="' + label + '">' +
+      ARROW + '<span class="n">' + Math.abs(pct) + '%</span></span>';
   }
 
-  function card(r) {
-    var multi = r.seenOn && r.seenOn.length > 1;
-    var stamps = (r.seenOn || []).map(function (s) { return '<span class="stamp">' + portalStamp(s.portal) + "</span>"; }).join("");
-    var per = r.pricePerSqft ? '<span class="per"> · £' + r.pricePerSqft + "/sqft</span>" : "";
-    var beds = (r.bedrooms != null ? r.bedrooms + " bed" : "") + (r.bathrooms != null ? " · " + r.bathrooms + " bath" : "");
-    var lastSold = r.lastSold
-      ? '<span class="v">' + fmtGBP(r.lastSold.price) + " " + deltaBadge(r.price, r.lastSold) + '</span><span class="k" style="margin-top:1px">' + esc((r.lastSold.date || "").slice(0, 4)) + "</span>"
-      : '<span class="v muted">no record</span>';
-    var area = r.floorAreaSqm ? r.floorAreaSqm + " m²" : "—";
-    var img = r.image
-      ? '<img loading="lazy" src="' + esc(r.image) + '" alt="" onerror="this.style.display=\'none\'" />'
-      : '<div class="noimg">NO PHOTO</div>';
-    var priceSuffix = r.rentPeriod ? '<span class="per"> ' + esc(r.rentPeriod) + "</span>" : "";
+  function row(r, i) {
+    var stamps = (r.seenOn || []).map(function (s) {
+      return "<i>" + esc(STAMP[s.portal] || String(s.portal).slice(0, 3).toUpperCase()) + "</i>";
+    }).join("");
 
-    return (
-      '<article class="card">' +
-        '<div class="photo">' + img +
-          '<div class="stamps">' + stamps + "</div>" +
-          (multi ? '<div class="multi">✓ ' + r.seenOn.length + " portals</div>" : "") +
-        "</div>" +
-        '<div class="body">' +
-          '<div class="price-line"><span class="price">' + fmtGBP(r.price) + priceSuffix + per + '</span><span class="spec">' + esc(beds) + "</span></div>" +
-          '<div class="addr">' + esc(r.address) + "</div>" +
-          '<div class="truth">' +
-            '<div class="cell"><div class="k">Last sold</div><div class="v">' + lastSold + "</div></div>" +
-            '<div class="cell"><div class="k">Floor area</div><div class="v ' + (r.floorAreaSqm ? "" : "muted") + '">' + esc(area) + "</div></div>" +
-            '<div class="cell epc-cell"><div class="k" style="margin-bottom:3px">EPC</div>' + epcChip(r.epcRating) + "</div>" +
-          "</div>" +
-        "</div>" +
-        '<div class="foot"><span class="sources">' + esc(r.kind || "property") + "</span>" +
-          '<a class="open" href="' + esc(r.url || "#") + '" target="_blank" rel="noopener">View listing →</a></div>' +
-      "</article>"
-    );
+    var media = r.image
+      ? '<img loading="lazy" decoding="async" src="' + esc(r.image) + '" alt="" onerror="this.remove()" />'
+      : "";
+    var plate = '<div class="plate">' + media +
+      (r.image ? "" : '<span class="noimg">No photo</span>') +
+      '<span class="stamps">' + stamps + "</span></div>";
+
+    var spec = [];
+    if (r.kind) spec.push(titleCase(r.kind));
+    if (r.bedrooms != null) spec.push(r.bedrooms + " bed");
+    if (r.bathrooms != null) spec.push(r.bathrooms + " bath");
+    if (r.floorAreaSqm) spec.push(r.floorAreaSqm + " m²");
+
+    var chips = "";
+    if (r.seenOn && r.seenOn.length > 1) {
+      chips += '<span class="chip merged">One home · ' + r.seenOn.length + " listings</span>";
+    }
+    if (r.epcRating) {
+      var band = String(r.epcRating).toUpperCase().charAt(0);
+      if (EPC_COLORS[band]) {
+        chips += '<span class="chip epc" style="background:var(' + EPC_COLORS[band] + ')">EPC ' + band + "</span>";
+      }
+    }
+    if (r.pricePerSqft) chips += '<span class="chip">£' + r.pricePerSqft + " / sqft</span>";
+
+    var sale = r.lastSale;
+    var sold = sale && sale.price
+      ? '<div class="sold-n">' + gbp(sale.price) +
+          (sale.match === "this-address" ? '<span class="tag">This home</span>' : "") + "</div>" +
+        '<div class="sold-d">' + esc([soldWhen(sale.date), sale.postcode].filter(Boolean).join(" · ")) + "</div>"
+      : '<div class="sold-none">No Land Registry sale nearby</div>';
+
+    var per = r.rentPeriod ? " " + esc(r.rentPeriod) : "";
+
+    return '<a class="brow" style="--i:' + i + '" href="' + esc(r.url || "#") + '" target="_blank" rel="noopener"' +
+      ' aria-label="' + esc(gbp(r.price) + ", " + (r.address || "")) + '">' +
+      plate +
+      '<div class="cell ask"><div class="ask-n">' + gbp(r.price) + per + "</div></div>" +
+      '<div class="cell home"><h3 class="addr">' + esc(r.address || "Address withheld") + "</h3>" +
+        '<div class="spec">' + esc(spec.join(" · ")) + "</div>" +
+        (chips ? '<div class="chips">' + chips + "</div>" : "") + "</div>" +
+      '<div class="cell sold">' + sold + "</div>" +
+      '<div class="cell chg">' + changePlate(r.price, sale) + "</div>" +
+      '<span class="onward">' + ONWARD + "</span>" +
+      "</a>";
   }
 
-  function render(list, titleLoc) {
-    $("resultsTitle").textContent = (state.live ? "" : "Sample results in ") + (titleLoc || "");
-    var multi = list.filter(function (r) { return r.seenOn && r.seenOn.length > 1; }).length;
-    $("resultsCount").innerHTML = "<b>" + list.length + "</b> homes · <b>" + multi + "</b> found on more than one portal";
-    $("grid").innerHTML = list.map(card).join("");
+  function destination(q) {
+    var bits = [q && q.location ? titleCase(q.location) : "Everywhere"];
+    bits.push(q && q.transactionType === "rent" ? "Rent" : "Buy");
+    if (q && q.minBedrooms) bits.push(q.minBedrooms + "+ beds");
+    if (q && q.maxPrice) bits.push("under " + gbp(q.maxPrice));
+    return bits.join(" · ");
+  }
+
+  function render(list, q) {
+    var rowsEl = $("rows");
+    $("destTo").textContent = destination(q);
+    $("moreBtn").disabled = false;
+    $("moreBar").classList.add("hidden");
+
+    if (!list.length) {
+      $("destTally").innerHTML = "Nothing on the board";
+      rowsEl.className = "rows";
+      rowsEl.innerHTML = '<div class="blank"><h3>Nothing on the board</h3><p>' +
+        (state.live
+          ? "No home matched " + esc(destination(q)) + ". The board holds London, Leeds and " +
+            "Manchester from the cached snapshot, so try one of those or widen the price and bedroom filters."
+          : "The preview board only carries sale listings in Leeds. Connect the server to search " +
+            "London and Manchester too, or to call the portals live for anywhere else.") +
+        "</p></div>";
+      return;
+    }
+
+    var merged = list.filter(function (r) { return r.seenOn && r.seenOn.length > 1; }).length;
+    var withSale = list.filter(function (r) { return r.lastSale && r.lastSale.price; }).length;
+    $("destTally").innerHTML =
+      "<b>" + list.length + "</b> homes · <b>" + merged + "</b> merged across portals · <b>" +
+      withSale + "</b> with a nearby sale";
+
+    state.all = list;
+    state.shown = 0;
+    rowsEl.className = "rows";
+    rowsEl.innerHTML = "";
+    // one authored moment: the board flaps over as the rows land
+    void rowsEl.offsetWidth;
+    rowsEl.className = "rows flapping";
+    paint();
+  }
+
+  /* Paint the next page of rows. Appending keeps the rows already on the board
+     still: a CSS animation only runs for elements as they are created, so the
+     new arrivals flap and the ones above them stay put. */
+  function paint() {
+    var rowsEl = $("rows");
+    var next = state.all.slice(state.shown, state.shown + PAGE);
+    if (next.length) {
+      rowsEl.insertAdjacentHTML("beforeend", next.map(row).join(""));
+      state.shown += next.length;
+    }
+
+    var bar = $("moreBar");
+    var left = state.all.length - state.shown;
+    if (left > 0) {
+      bar.classList.remove("hidden");
+      $("moreBtn").textContent = "Show " + Math.min(PAGE, left) + " more";
+      $("shownNote").textContent = state.shown + " of " + state.all.length + " shown";
+    } else if (state.total > state.all.length) {
+      // The response was capped. Say so rather than letting the board end quietly.
+      bar.classList.remove("hidden");
+      $("moreBtn").textContent = "That is all " + state.all.length + " this board can hold";
+      $("moreBtn").disabled = true;
+      $("shownNote").textContent = state.total + " matched · narrow the search for the rest";
+    } else {
+      bar.classList.add("hidden");
+    }
   }
 
   function skeleton() {
-    var one = '<article class="card"><div class="photo sk"></div><div class="body"><div class="sk" style="height:26px;width:60%"></div><div class="sk" style="height:16px;width:85%"></div><div class="sk" style="height:44px"></div></div></article>';
-    $("grid").className = "grid skeleton";
-    $("grid").innerHTML = new Array(6).join(one) + one;
+    var one = '<div class="brow sk">' +
+      '<div class="plate"></div>' +
+      '<div class="cell"><div class="bar w1"></div></div>' +
+      '<div class="cell"><div class="bar w2"></div><div class="bar w3"></div></div>' +
+      '<div class="cell"><div class="bar w1"></div></div>' +
+      '<div class="cell"><div class="bar w3"></div></div></div>';
+    var el = $("rows");
+    el.className = "rows loading";
+    el.innerHTML = one + one + one + one + one + one;
   }
 
-  function setStatus(kind, text) {
-    var dot = $("statusDot");
-    dot.className = "dot" + (kind === "live" ? " live" : kind === "work" ? " work" : "");
-    $("statusText").textContent = text;
+  function setLamp(kind, text) {
+    $("lamp").className = "lamp" + (kind ? " " + kind : "");
+    $("lampText").textContent = text;
   }
 
-  async function runSearch(params) {
+  async function runSearch(q) {
+    state.lastQuery = q;
+
     if (!state.live) {
-      // Preview mode: filter the sample set so the UI is still interactive.
-      var out = SAMPLE.filter(function (r) {
-        if (params.maxPrice && r.price > params.maxPrice) return false;
-        if (params.minBedrooms && (r.bedrooms || 0) < params.minBedrooms) return false;
+      var where = String(q.location || "").toLowerCase();
+      var leeds = !where || /leeds|ls\d|pudsey|headingley|horsforth|garforth/.test(where);
+      var out = !leeds ? [] : SAMPLE.filter(function (r) {
+        if (q.transactionType === "rent") return false;
+        if (q.maxPrice && r.price > q.maxPrice) return false;
+        if (q.minBedrooms && (r.bedrooms || 0) < q.minBedrooms) return false;
         return true;
       });
-      render(out, params.location + " (sample)");
+      state.total = out.length;
+      render(out, q);
       return;
     }
-    setStatus("work", "Searching Rightmove, Zoopla, OnTheMarket…");
+
+    setLamp("busy", "Calling portals");
     $("goBtn").disabled = true;
     skeleton();
     try {
       var res = await fetch("/api/search", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-uk-token": state.token },
-        body: JSON.stringify(params)
+        body: JSON.stringify(q)
       });
       if (res.status === 401) { showLock(); return; }
       var data = await res.json();
-      $("grid").className = "grid";
-      if (data.status !== "ok") { render([], params.location); $("resultsTitle").textContent = "No location match. Try a town or postcode."; return; }
-      setStatus("live", data.collectedAt ? "Updated " + relativeTime(data.collectedAt) : "complete coverage");
-      var list = data.results || [];
-      render(list, params.location);
-      if (list.length === 0 && data.coveredAreas && data.coveredAreas.length) {
-        $("resultsTitle").textContent = "No matches for “" + params.location + "”";
-        $("grid").innerHTML = '<div class="empty"><h3>Nothing here yet</h3>We currently cover <b>' +
-          data.coveredAreas.map(function (a) { return a.charAt(0).toUpperCase() + a.slice(1); }).join(", ") +
-          '</b>. Try one of those, or widen your price and bedroom filters.</div>';
+
+      if (data.status !== "ok") {
+        render([], q);
+        $("rows").innerHTML = '<div class="blank"><h3>No such destination</h3><p>' +
+          "We couldn't match “" + esc(q.location) + "” to a place. Try a town, a district or a postcode " +
+          "district like SW11.</p></div>";
+        setLamp("on", "Connected");
+        return;
       }
+
+      state.total = typeof data.total === "number" ? data.total : (data.results || []).length;
+      setLamp("on", data.collectedAt ? "Updated " + ago(data.collectedAt) : "Live");
+      if (data.collectedAt) {
+        $("boardNote").textContent = "Snapshot taken " + ago(data.collectedAt) +
+          ". Nearby sale prices from HM Land Registry Price Paid.";
+      }
+      render(data.results || [], q);
     } catch (e) {
-      $("grid").className = "grid";
-      setStatus("", "Search failed. " + e.message);
+      $("rows").className = "rows";
+      $("rows").innerHTML = '<div class="blank"><h3>The board went dark</h3><p>' +
+        "The server didn't answer: " + esc(e.message) + ". Check it's running, then search again.</p></div>";
+      setLamp("", "No service");
     } finally {
       $("goBtn").disabled = false;
     }
   }
 
-  // ── wiring ──
+  /* ── wiring ── */
   document.querySelectorAll("#tt button").forEach(function (b) {
     b.addEventListener("click", function () {
       state.tt = b.getAttribute("data-tt");
-      document.querySelectorAll("#tt button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+      document.querySelectorAll("#tt button").forEach(function (x) {
+        x.setAttribute("aria-pressed", String(x === b));
+      });
     });
   });
 
@@ -563,63 +1005,101 @@ compare_listings · commute_search
     });
   });
 
+  $("moreBtn").addEventListener("click", function () { paint(); });
+
   $("connectBtn").addEventListener("click", function () {
-    $("connectSection").scrollIntoView({ behavior: "smooth" });
+    $("connectSection").scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
-  // theme toggle
-  (function () {
-    var saved = localStorage.getItem("or_theme");
-    if (saved) document.documentElement.setAttribute("data-theme", saved);
-    $("themeBtn").addEventListener("click", function () {
-      var cur = document.documentElement.getAttribute("data-theme");
-      var isDark = cur === "dark" || (!cur && matchMedia("(prefers-color-scheme: dark)").matches);
-      var next = isDark ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
+  (function theme() {
+    var btn = $("themeBtn");
+    function apply(mode) {
+      document.documentElement.setAttribute("data-theme", mode);
+      var night = mode === "dark";
+      btn.setAttribute("aria-pressed", String(night));
+      btn.setAttribute("aria-label", night ? "Switch to the day board" : "Switch to the night board");
+      document.querySelector('meta[name="theme-color"]').setAttribute("content", night ? "#e9e7e1" : "#0b0c0e");
+    }
+    apply(localStorage.getItem("or_theme") === "dark" ? "dark" : "light");
+    btn.addEventListener("click", function () {
+      var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
       localStorage.setItem("or_theme", next);
+      apply(next);
     });
   })();
 
-  // lock flow
-  function showLock() {
-    $("lock").classList.remove("hidden");
-    $("tokenInput").focus();
+  /* The connect panel should describe THIS deployment: its real URL, and a
+     bearer header only where the board is actually locked. */
+  function connector() {
+    var url = location.origin + "/mcp";
+    var code = '<span class="cmt"># Connector URL</span>\n' + esc(url);
+    if (!state.isPublic) {
+      code += '\n\n<span class="cmt"># Header</span>\nAuthorization: Bearer YOUR_TOKEN';
+    }
+    $("hostedCode").innerHTML = code;
+    $("hostedNote").textContent = state.isPublic
+      ? "This board is open. No token, no header: paste the URL and Claude or ChatGPT can search it."
+      : "Use the access token you were given as the bearer token.";
   }
-  $("tokenBtn").addEventListener("click", verifyToken);
-  $("tokenInput").addEventListener("keydown", function (e) { if (e.key === "Enter") verifyToken(); });
+
+  /* ── the private board ── */
+  function showLock() { $("lock").classList.remove("hidden"); $("tokenInput").focus(); }
   async function verifyToken() {
     var t = $("tokenInput").value.trim();
-    if (!t) return;
+    if (!t) { $("lockErr").textContent = "Enter the token, then press unlock."; return; }
     try {
       var r = await fetch("/api/ping", { method: "POST", headers: { "x-uk-token": t } });
       if (r.ok) {
-        state.token = t; state.live = true; localStorage.setItem("or_token", t);
+        state.token = t; state.live = true;
+        localStorage.setItem("or_token", t);
         $("lock").classList.add("hidden");
-        setStatus("live", "Connected · live search ready");
-      } else { $("lockErr").textContent = "That token wasn't accepted."; }
-    } catch (e) { $("lockErr").textContent = "Couldn't reach the server."; }
+        setLamp("on", "Connected");
+        connector();
+        if (state.lastQuery) runSearch(state.lastQuery);
+      } else {
+        $("lockErr").textContent = "That token wasn't accepted. Check it and try again.";
+      }
+    } catch (e) {
+      $("lockErr").textContent = "Couldn't reach the server. Is it running?";
+    }
   }
+  $("tokenBtn").addEventListener("click", verifyToken);
+  $("tokenInput").addEventListener("keydown", function (e) { if (e.key === "Enter") verifyToken(); });
 
-  // boot: decide live vs preview vs locked
+  /* ── boot: live, preview, or locked ── */
   (async function boot() {
-    render(SAMPLE, "Leeds");
+    var opening = { location: "Leeds", transactionType: "sale", minBedrooms: 2 };
+    state.total = SAMPLE.length;
+    render(SAMPLE, opening);
+    state.lastQuery = opening;
+
     function preview() {
       state.live = false;
-      $("preview-banner").classList.remove("hidden");
-      setStatus("", "Preview mode, sample data");
+      $("notice").classList.remove("hidden");
+      setLamp("", "Preview");
+      $("coverage").textContent =
+        "Preview board: real rows from the cached Leeds snapshot. Connect the server to search London, Leeds and Manchester, or to call the portals live for anywhere else.";
     }
-    // Static hosts (the shareable preview / any non-One-Roof origin) stay in
-    // preview mode without probing an API that isn't ours.
+
+    // Static hosts and shared previews stay in preview mode rather than probing
+    // an API that isn't ours.
     if (!/^\/(index\.html)?$/.test(location.pathname) || /claude|artifact/i.test(location.hostname)) {
       return preview();
     }
     try {
       var r = await fetch("/api/ping", { method: "POST", headers: { "x-uk-token": state.token } });
-      if (r.status === 200) { state.live = true; setStatus("live", "Connected · live search ready"); }
-      else if (r.status === 401) { showLock(); }        // our server, needs a token
-      else { preview(); }                                // not our API → preview
+      if (r.status === 200) {
+        var info = await r.json().catch(function () { return {}; });
+        state.live = true;
+        state.isPublic = !!info.public;
+        setLamp("on", "Connected");
+        connector();
+        if (state.isPublic) runSearch(opening);
+      }
+      else if (r.status === 401) { showLock(); setLamp("", "Locked"); }
+      else { preview(); }
     } catch (e) {
-      preview();                                          // no server reachable → preview
+      preview();
     }
   })();
 })();

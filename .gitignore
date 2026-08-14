@@ -11,3 +11,4 @@ data/*
 scratch/
 .gstack/
 !data/listings.json
+.impeccable/questions/
