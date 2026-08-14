@@ -23,6 +23,33 @@ export function extractPaon(address: string): string | undefined {
 }
 
 /**
+ * Pick the Land Registry sale to show against a listing, and say which kind it
+ * is. Portal search rows usually carry no house number ("Cross Green Lane,
+ * Leeds, LS9"), so most of the time the closest we can get is the most recent
+ * sale in the same postcode: a comparable, not this home's own history. Only
+ * claim "this-address" when the house number on the listing matches the one on
+ * the deed.
+ */
+export function saleFor(
+  address: string,
+  transactions: Transaction[] | undefined,
+):
+  | { price: number; date: string; postcode?: string; match: "this-address" | "same-postcode" }
+  | undefined {
+  const txs = transactions ?? [];
+  if (!txs.length) return undefined;
+  const paon = extractPaon(address)?.toUpperCase();
+  const exact = paon ? txs.find((t) => (t.paon ?? "").toUpperCase() === paon) : undefined;
+  const tx = exact ?? txs[0]!;
+  return {
+    price: tx.price,
+    date: tx.date,
+    postcode: tx.postcode,
+    match: exact ? "this-address" : "same-postcode",
+  };
+}
+
+/**
  * Resolve free text to a LocationRef using open data only (no portal ids yet;
  * adapters add their portalRefs in Phase 3). Handles full postcodes, outcodes,
  * and place-name fallbacks.

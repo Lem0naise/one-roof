@@ -11,6 +11,7 @@ import {
   marketStats,
   extractPostcode,
   extractPaon,
+  saleFor,
 } from "./intelligence.js";
 
 /**
@@ -50,9 +51,9 @@ function listingRow(f: FederatedListing) {
     address: f.primary.address,
     url: f.primary.url,
     pricePerSqft: f.pricePerSqft,
-    lastSold: f.property?.transactions?.[0]
-      ? { price: f.property.transactions[0].price, date: f.property.transactions[0].date }
-      : undefined,
+    // "same-postcode" means the most recent sale in the same postcode, not
+    // this home's own history. Say so rather than implying otherwise.
+    lastSale: saleFor(f.primary.address, f.property?.transactions),
   };
 }
 
@@ -137,7 +138,7 @@ export const TOOLS: ToolDef[] = [
     name: "search_listings",
     title: "Search listings",
     description:
-      "Primary tool. Federated live search across every portal (Rightmove, Zoopla, OnTheMarket), deduplicated across portals and enriched with open data (last-sold price, EPC floor area, £/sqft, council tax, flood, crime, schools). Returns a coverage flag so truncation is never silent.",
+      "Primary tool. Federated live search across every portal (Rightmove, Zoopla, OnTheMarket), deduplicated across portals and enriched with open data (latest Land Registry sale for the address where the house number matches, otherwise for the same postcode (see lastSale.match), plus EPC floor area, £/sqft, council tax, flood, crime, schools). Returns a coverage flag so truncation is never silent.",
     inputSchema: {
       location: z.string().min(1).describe("Place, postcode, or the label from resolve_location."),
       transactionType,
@@ -212,9 +213,9 @@ export const TOOLS: ToolDef[] = [
           address: f.primary.address,
           url: f.primary.url,
           pricePerSqft: f.pricePerSqft,
-          lastSold: f.property?.transactions?.[0]
-            ? { price: f.property.transactions[0].price, date: f.property.transactions[0].date }
-            : undefined,
+          // "same-postcode" means the most recent sale in the same postcode,
+          // not this home's own history. Say so rather than implying otherwise.
+          lastSale: saleFor(f.primary.address, f.property?.transactions),
           epcFloorAreaSqm: f.property?.attributes?.epc?.floorAreaSqm,
         })),
       });
