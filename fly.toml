@@ -13,9 +13,11 @@ primary_region = "lhr"   # London — closest to the UK portals
 [http_service]
   internal_port = 8787
   force_https = true
-  auto_stop_machines = "stop"
+  auto_stop_machines = "suspend"
   auto_start_machines = true
-  min_machines_running = 0   # scale to zero when idle — it's a private tool
+  # Keep one machine warm. The server holds the 1,281-listing snapshot in
+  # memory, so a cold boot costs a real wait on the first search of the day.
+  min_machines_running = 1
 
 [[vm]]
   cpu_kind = "shared"
