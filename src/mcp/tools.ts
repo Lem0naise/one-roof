@@ -365,6 +365,13 @@ export const TOOLS: ToolDef[] = [
     handler: async (_args, ctx) =>
       json({
         mode: ctx.config.mode,
+        // Whether an unblocker key actually loaded. Zoopla's transport reads
+        // "unblocker" in hosted mode whether or not a key is present, so
+        // without this there is no way to tell a missing key from a blocked
+        // fetch. The key itself is never echoed.
+        unblocker: ctx.config.unblocker
+          ? { configured: true, provider: ctx.config.unblocker.provider }
+          : { configured: false, note: "set UNBLOCKER_PROVIDER + UNBLOCKER_API_KEY to reach Zoopla" },
         transports: ctx.config.transports,
         adapters: ctx.adapters.map((a) => ({ id: a.id, transport: a.transport, ...a.capabilities })),
         lastSearch: ctx.lastSearch
