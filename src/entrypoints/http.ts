@@ -1,5 +1,6 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import { randomUUID } from "node:crypto";
+import { randomUUID, createHash } from "node:crypto";
+import { gzipSync } from "node:zlib";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -84,9 +85,25 @@ function loadUi(): string {
   return "<!doctype html><title>uk-property-mcp</title><p>UI not found — ensure public/index.html is deployed.</p>";
 }
 
+/**
+ * One search of a covered city is 130KB of JSON and the page itself is 48KB.
+ * Uncompressed that is most of a second on a phone, so gzip anything worth
+ * compressing. The flag is set per request from Accept-Encoding.
+ */
 function send(res: ServerResponse, status: number, body: string, contentType = "application/json"): void {
-  res.writeHead(status, { "Content-Type": contentType, "Cache-Control": "no-store" });
-  res.end(body);
+  const headers: Record<string, string> = { "Content-Type": contentType, "Cache-Control": "no-store" };
+  const raw = Buffer.from(body, "utf8");
+
+  if ((res as ServerResponse & { __gzip?: boolean }).__gzip && raw.byteLength > 1024) {
+    const gz = gzipSync(raw);
+    headers["Content-Encoding"] = "gzip";
+    headers["Vary"] = "Accept-Encoding";
+    res.writeHead(status, headers);
+    res.end(gz);
+    return;
+  }
+  res.writeHead(status, headers);
+  res.end(raw);
 }
 
 async function main(): Promise<void> {
@@ -96,13 +113,23 @@ async function main(): Promise<void> {
 
   const transports = new Map<string, StreamableHTTPServerTransport>();
 
+  // The page never changes between deploys, so a repeat visitor can revalidate
+  // it instead of re-downloading 48KB.
+  const uiEtag = `W/"${createHash("sha1").update(ui).digest("hex").slice(0, 16)}"`;
+
   const httpServer = createServer(async (req: IncomingMessage, res: ServerResponse) => {
     const url = new URL(req.url ?? "/", `http://${req.headers.host}`);
     const path = url.pathname;
+    (res as ServerResponse & { __gzip?: boolean }).__gzip =
+      /\bgzip\b/.test(String(req.headers["accept-encoding"] ?? ""));
 
     // Public: the UI shell and health. API and MCP are token-locked below.
     if (req.method === "GET" && (path === "/" || path === "/index.html")) {
-      return send(res, 200, ui, "text/html; charset=utf-8");
+      if (req.headers["if-none-match"] === uiEtag) {
+        res.writeHead(304, { ETag: uiEtag, "Cache-Control": "no-cache" }).end();
+        return;
+      }
+      return sendUi(res, ui, uiEtag);
     }
     // Open to anyone with the link, but not to crawlers: the board carries
     // portal listings for personal use and links back to the source (NOTICE.md).
@@ -137,6 +164,26 @@ async function main(): Promise<void> {
     const lock = isPublic() ? "PUBLIC (open)" : `${allowedTokens().size} token(s)`;
     process.stderr.write(`uk-property-mcp (hosted) on :${PORT} — UI at /, MCP at /mcp — ${lock}\n`);
   });
+}
+
+/** The UI: revalidated by ETag rather than re-sent on every visit. */
+function sendUi(res: ServerResponse, ui: string, etag: string): void {
+  const headers: Record<string, string> = {
+    "Content-Type": "text/html; charset=utf-8",
+    "Cache-Control": "no-cache",
+    ETag: etag,
+  };
+  const raw = Buffer.from(ui, "utf8");
+  if ((res as ServerResponse & { __gzip?: boolean }).__gzip) {
+    const gz = gzipSync(raw);
+    headers["Content-Encoding"] = "gzip";
+    headers["Vary"] = "Accept-Encoding";
+    res.writeHead(200, headers);
+    res.end(gz);
+    return;
+  }
+  res.writeHead(200, headers);
+  res.end(raw);
 }
 
 async function handleApi(
