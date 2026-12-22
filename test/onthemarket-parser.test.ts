@@ -44,6 +44,14 @@ test("extractNextData survives extra attributes on the script tag", async () => 
   assert.equal(extractNextData("<html>no blob here</html>"), undefined);
 });
 
+test("parseSearchResults reads live pageProps.initialReduxState.results shape", () => {
+  const fixture = fx("search_leeds.json");
+  const nextData = { props: { pageProps: { initialReduxState: { results: fixture } } } };
+  const page = parseSearchResults(nextData, "sale");
+  assert.ok(page);
+  assert.equal(page!.totalResults, 3775);
+  assert.equal(page!.listings.length, 3);
+});
 
 test("parsePriceGBP reads the leading amount instead of concatenating dual pcm/pw strings", async () => {
   const { parsePriceGBP } = await import("../src/adapters/util.ts");
